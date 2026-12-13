@@ -18,4 +18,5 @@ def limpar_texto(texto: str) -> str:
     texto = html.unescape(re.sub(TAGS, " ", texto))
     texto = re.sub(RODAPES, " ", texto)
     texto = " ".join(texto.split())
+    texto = re.sub(r"\s+([.,;:!?])", r"\1", texto)
     return re.sub(CABECALHOS, "", texto)
