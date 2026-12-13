@@ -1,3 +1,4 @@
+
 import matplotlib.pyplot as plt
 import pandas as pd
 
@@ -18,12 +19,16 @@ from sklearn.pipeline import make_pipeline
 from sklearn.svm import LinearSVC
 
 
-# 1. Carregamento dos dados
+# 1. Carregamento e preparação dos dados
 train = pd.read_csv("data/processed/train_limpo.csv")
 unlabeled = pd.read_csv("data/processed/unlabeled_limpo.csv")
 
-# Combinação do título com o conteúdo da notícia
+# Garantir que os campos textuais não tenham valores ausentes
 for df in (train, unlabeled):
+    df["titulo"] = df["titulo"].fillna("").astype(str)
+    df["texto_limpo"] = df["texto_limpo"].fillna("").astype(str)
+
+    # Combinação do título com o conteúdo da notícia
     df["texto_modelo"] = df["titulo"] + ". " + df["texto_limpo"]
 
 X = train["texto_limpo"]
@@ -35,10 +40,13 @@ stopwords = (
     "como sobre entre pela pelo sua seu já não"
 ).split()
 
+print("Distribuição das categorias:")
+print(y.value_counts())
+
 
 # 2. Modelos candidatos
 modelos = {
-    "Baseline": DummyClassifier(),
+    "Baseline": DummyClassifier(strategy="most_frequent"),
     "Naive Bayes": MultinomialNB(),
     "Regressão Logística": LogisticRegression(max_iter=1000),
     "Regressão Logística (bigramas)": LogisticRegression(max_iter=1000),
@@ -65,9 +73,20 @@ def criar_pipeline(nome, modelo):
     return make_pipeline(tfidf, modelo)
 
 
-# 4. Comparação dos modelos por validação cruzada
+# 4. Validação cruzada e comparação dos modelos
+
+# Ajustar o número de folds à categoria com menos exemplos
+menor_classe = y.value_counts().min()
+
+if menor_classe < 2:
+    raise ValueError(
+        "É necessário ter pelo menos dois exemplos em cada categoria."
+    )
+
+n_splits = min(4, int(menor_classe))
+
 cv = RepeatedStratifiedKFold(
-    n_splits=4,
+    n_splits=n_splits,
     n_repeats=5,
     random_state=42
 )
@@ -96,6 +115,7 @@ for coluna in ["texto_limpo", "texto_modelo"]:
         })
 
 
+# Organização dos resultados
 resultados = pd.DataFrame(resultados)
 
 resultados = resultados.sort_values(
@@ -108,6 +128,7 @@ print(resultados.round(3).to_string(index=False))
 
 
 # 5. Seleção da melhor combinação
+
 melhor = resultados.iloc[0]
 
 nome_modelo = melhor["modelo"]
@@ -119,14 +140,16 @@ pipeline = criar_pipeline(
 )
 
 print("\nModelo escolhido:", nome_modelo)
-print("Texto utilizado:", coluna)
+print("Representação textual:", coluna)
 print("F1-macro médio:", round(melhor["f1_media"], 3))
 print("Desvio-padrão:", round(melhor["f1_desvio"], 3))
 
 
 # 6. Análise dos erros
+
+# Cada notícia é prevista por um modelo que não a utilizou no treinamento
 cv_erros = StratifiedKFold(
-    n_splits=4,
+    n_splits=n_splits,
     shuffle=True,
     random_state=42
 )
@@ -139,18 +162,28 @@ previsto = cross_val_predict(
 )
 
 print("\nRelatório de classificação:")
-print(classification_report(y, previsto, zero_division=0))
+print(
+    classification_report(
+        y,
+        previsto,
+        zero_division=0
+    )
+)
 
 
-# Notícias classificadas incorretamente
-erros = train.assign(previsto=previsto)
+# Identificação das notícias classificadas incorretamente
+erros = train.assign(categoria_prevista=previsto)
 
-erros = erros[erros["categoria"] != erros["previsto"]]
+erros = erros[
+    erros["categoria"] != erros["categoria_prevista"]
+]
 
 print("\nNotícias classificadas incorretamente:")
+
 print(
-    erros[["id", "titulo", "categoria", "previsto"]]
-    .to_string(index=False)
+    erros[
+        ["id", "titulo", "categoria", "categoria_prevista"]
+    ].to_string(index=False)
 )
 
 
@@ -168,13 +201,19 @@ plt.show()
 
 
 # 7. Treinamento final e previsão das notícias sem categoria
+
+# Treinamento com todas as notícias rotuladas
 pipeline.fit(train[coluna], y)
 
+# Previsão das categorias
 unlabeled["categoria_prevista"] = pipeline.predict(
     unlabeled[coluna]
 )
 
-previsoes = unlabeled[["id", "categoria_prevista"]]
+# Exportação do resultado
+previsoes = unlabeled[
+    ["id", "categoria_prevista"]
+]
 
 previsoes.to_csv(
     "previsoes.csv",
@@ -182,7 +221,9 @@ previsoes.to_csv(
 )
 
 print("\nPrevisões das notícias sem categoria:")
+
 print(
-    unlabeled[["id", "titulo", "categoria_prevista"]]
-    .to_string(index=False)
+    unlabeled[
+        ["id", "titulo", "categoria_prevista"]
+    ].to_string(index=False)
 )
