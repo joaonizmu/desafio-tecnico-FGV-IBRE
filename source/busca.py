@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 from sentence_transformers import SentenceTransformer
 from sklearn.metrics.pairwise import cosine_similarity
+import sys
 
 corpus = pd.read_csv("data/processed/corpus.csv")
 embeddings = np.load("data/processed/embeddings.npy")
@@ -23,6 +24,9 @@ consultas = [
     "valorização do dólar e impacto nas exportações",
     "custo de vida das famílias",
 ]
+
+if len(sys.argv) > 1:
+    consultas = [" ".join(sys.argv[1:])]
 
 for consulta in consultas:
     print("\nConsulta:", consulta)
