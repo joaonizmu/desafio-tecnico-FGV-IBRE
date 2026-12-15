@@ -105,3 +105,58 @@ Em `data/processed/`:
 
 - `train_features.csv`: 48 notícias com categoria
 - `unlabeled_features.csv`: 13 notícias sem categoria
+
+## Geração de embeddings
+
+O script `source/embeddings.py` transforma cada notícia em um vetor numérico (embedding) com a biblioteca `sentence-transformers`. Como não há um critério óbvio para escolher o modelo, esta etapa foi tratada como um pequeno experimento: levantar hipóteses, gerar vários embeddings e decidir só depois, com os resultados da busca (Etapa 3) e da classificação (Etapa 4).
+
+Para gerar tudo, rode `python source/embeddings.py` na raiz do projeto.
+
+### Entrada e saídas
+
+- **Entrada:** as 61 notícias de `train_limpo.csv` (48 com categoria) e `unlabeled_limpo.csv` (13 sem categoria). Cada notícia vira um texto único, título + texto limpo, como na engenharia de atributos, pois o título costuma resumir o tema.
+- **Saídas** em `data/processed/`:
+  - `embeddings_{modelo}_{tamanho}.npy`: um arquivo por combinação, com os vetores na mesma ordem de `corpus.csv`;
+  - `corpus.csv`: as notícias na ordem dos vetores;
+  - `resumo_embeddings.csv`: dimensão do vetor, tamanho dos textos em tokens, quantos foram cortados e tempo de cada combinação.
+
+### O que o desafio permite
+
+O desafio exige `sentence-transformers` e que o projeto rode na máquina de quem avalia, sem API paga nem chave de acesso. Por isso, só entraram modelos abertos e gratuitos, que rodam em CPU. Eles são baixados na primeira execução (cerca de 3 GB no total, então é preciso ter internet). Embeddings de serviços comerciais, que exigem chave, ficaram de fora.
+
+### Hipóteses e modelos testados
+
+Os quatro modelos são multilíngues, pois os textos estão em português. Eles formam um desenho 2×2, para que cada comparação isole um fator: a família do modelo e o tamanho.
+
+| Modelo | Família | Tamanho (parâmetros, aprox.) | Prefixo | Papel no teste |
+|---|---|---|---|---|
+| `paraphrase-multilingual-MiniLM-L12-v2` | paraphrase | 118 mi | nenhum | ponto de partida, leve |
+| `paraphrase-multilingual-mpnet-base-v2` | paraphrase | 278 mi | nenhum | mesma família, modelo maior |
+| `multilingual-e5-small` | E5 | 118 mi | `query: ` | outra família, mesmo tamanho do MiniLM |
+| `multilingual-e5-base` | E5 | 278 mi | `query: ` | E5 maior |
+
+- **H1, tamanho:** um modelo maior capta mais nuances e deveria separar melhor temas parecidos. Na EDA, Atividade Econômica e Mercado de Trabalho se misturavam, e esse é o tipo de caso em que um modelo maior pode ajudar. Compara-se MiniLM com mpnet e e5-small com e5-base.
+- **H2, família:** os modelos paraphrase foram treinados para reconhecer frases com o mesmo sentido, o que combina com comparar uma consulta curta a uma notícia. Os E5 foram treinados para recuperar documentos e esperam prefixos (`query: ` e `passage: `). As duas ideias são plausíveis e não há hipótese forte sobre qual vence. Compara-se MiniLM com e5-small e mpnet com e5-base.
+- **H3, custo:** com apenas 61 textos, a diferença entre os modelos deve ser pequena, e o ganho de um modelo maior precisa compensar o download e o tempo.
+
+O `multilingual-e5-large` (cerca de 2 GB) ficou de fora: seria o mais pesado de baixar e rodar, e o ganho em uma base tão pequena dificilmente justificaria o custo.
+
+### Tamanho máximo do texto (`max_seq_length`)
+
+Os modelos só leem os primeiros tokens (pedaços de palavra) de cada texto, e o que passa do limite é cortado.
+
+| `max_seq_length` | Por que testar | Hipótese |
+|---|---|---|
+| 128 | Valor padrão dos modelos paraphrase | Corta os textos mais longos. Na primeira versão do script, esse padrão cortava o maior texto |
+| 256 | Valor adotado inicialmente | Suficiente: os textos têm de 45 a 75 palavras e os títulos de 7 a 16 (EDA), e em português uma palavra costuma virar mais de um token |
+| 512 | Em torno do limite máximo dessas arquiteturas | Igual a 256, pois serve para confirmar que nada além de 256 se perde |
+
+A hipótese é verificada no `resumo_embeddings.csv`: `max_tokens` mostra o maior texto em tokens e `cortadas` mostra quantas notícias passam do limite. Se 256 e 512 derem o mesmo resultado, o menor é preferível, por ser mais rápido.
+
+### Limitações
+
+- **Esta etapa não diz qual embedding é melhor.** Um embedding só é bom ou ruim para uma tarefa, e por isso a avaliação fica para a busca (Etapa 3) e para a classificação (Etapa 4).
+- **Prefixo dos E5:** `query: ` foi usado em todos os textos. Usar `passage: ` nas notícias seria outra variação, que não foi testada.
+- **Quatro modelos:** é um recorte pequeno dos modelos disponíveis, escolhido para ter um desenho simples e rodar em qualquer máquina.
+
+O modelo escolhido para a busca será definido na seção da Etapa 3, depois de comparar todas as combinações.

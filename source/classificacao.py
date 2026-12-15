@@ -1,90 +1,72 @@
-from pathlib import Path
+import time
 
-import matplotlib
-matplotlib.use("Agg")  # salva o gráfico sem abrir janela
-import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
-from sklearn.dummy import DummyClassifier
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import ConfusionMatrixDisplay, classification_report
-from sklearn.model_selection import (GridSearchCV, RepeatedStratifiedKFold,
-                                     StratifiedKFold, cross_val_predict,
-                                     cross_val_score)
-from sklearn.naive_bayes import ComplementNB
-from sklearn.pipeline import Pipeline
-from sklearn.svm import LinearSVC
+from sentence_transformers import SentenceTransformer
 
-SEED = 42
-ROOT = Path(__file__).resolve().parents[1]
-DADOS = ROOT / "data" / "processed"
+# 1. Dados limpos (saída da Etapa 1): junta as notícias com e sem categoria (61 no total)
+train = pd.read_csv("data/processed/train_limpo.csv")
+unlabeled = pd.read_csv("data/processed/unlabeled_limpo.csv")
+corpus = pd.concat([train, unlabeled], ignore_index=True)
 
-# O scikit-learn não traz stopwords em português
-STOPWORDS = """a o as os um uma de da do das dos e em no na nos nas que para por com
-ao aos à às se sua seu suas seus mais como foi são ser está entre sobre pelo pela
-até já também segundo após""".split()
+# Cada notícia vira um único texto: título + corpo
+textos = corpus["titulo"] + ". " + corpus["texto_limpo"]
 
-
-# 1. Dados
-treino = pd.read_csv(DADOS / "train_features.csv")
-novos = pd.read_csv(DADOS / "unlabeled_features.csv")
-X, y = treino["texto_modelo"], treino["categoria"]
-
-
-# 2. Modelo: o TF-IDF fica no pipeline para ser ajustado só no treino de cada fold
-pipeline = Pipeline([("tfidf", TfidfVectorizer()), ("clf", LogisticRegression())])
-
-representacoes = [
-    TfidfVectorizer(stop_words=STOPWORDS, ngram_range=(1, 2), sublinear_tf=True),  # palavras
-    TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True),    # caracteres
+# 2. O que vamos testar
+# Cada modelo tem: (nome usado nos arquivos, nome do modelo, prefixo)
+# O prefixo é um trecho colocado no começo de cada texto. Os modelos E5 foram feitos para
+# receber "query: "; os demais não usam prefixo.
+# Todos os modelos são gratuitos e rodam no próprio computador, sem chave de acesso.
+# Na primeira execução eles são baixados da internet.
+MODELOS = [
+    ("minilm", "paraphrase-multilingual-MiniLM-L12-v2", ""),
+    ("mpnet", "paraphrase-multilingual-mpnet-base-v2", ""),
+    ("e5-small", "intfloat/multilingual-e5-small", "query: "),
+    ("e5-base", "intfloat/multilingual-e5-base", "query: "),
 ]
-classificadores = [
-    LogisticRegression(alpha=1.0, max_iter=1000),
-    LogisticRegression(alpha=0.1, max_iter=1000),
-    LinearSVC(),
-    ComplementNB(),
-]
-busca = GridSearchCV(
-    pipeline,
-    {"tfidf": representacoes, "clf": classificadores},
-    scoring="f1_macro",
-    cv=StratifiedKFold(n_splits=3, shuffle=True, random_state=SEED),
-)
 
+# max_seq_length: quantos tokens (pedaços de palavra) o modelo lê de cada texto.
+# O que passar desse limite é cortado. O padrão da biblioteca é 128.
+TAMANHOS = [128, 256, 512]
 
-# 3. Avaliação com validação cruzada aninhada: a busca escolhe o modelo
-#    usando só o treino, e o fold de teste nunca participa da escolha
-cv = RepeatedStratifiedKFold(n_splits=4, n_repeats=10, random_state=SEED)
-f1 = cross_val_score(busca, X, y, cv=cv, scoring="f1_macro")
-baseline = cross_val_score(DummyClassifier(strategy="stratified", random_state=SEED),
-                           X, y, cv=cv, scoring="f1_macro")
-print(f"F1 macro do modelo  : {f1.mean():.3f} ± {f1.std():.3f}")
-print(f"F1 macro do baseline: {baseline.mean():.3f} ± {baseline.std():.3f}\n")
+# Combinação usada nas próximas etapas: ela é salva também como embeddings.npy
+ESCOLHIDO = ("minilm", 256)
+assert ESCOLHIDO[0] in [m[0] for m in MODELOS] and ESCOLHIDO[1] in TAMANHOS
 
+# 3. Gera os embeddings (um vetor de números para cada texto) de cada combinação
+linhas = []
+for nome, modelo_id, prefixo in MODELOS:
+    modelo = SentenceTransformer(modelo_id)  # carrega o modelo
+    for tamanho in TAMANHOS:
+        modelo.max_seq_length = tamanho
+        textos_modelo = (prefixo + textos).tolist()
 
-# 4. Análise de erros: cada notícia é prevista por um modelo que não a viu
-previsto = cross_val_predict(
-    busca, X, y, cv=StratifiedKFold(n_splits=4, shuffle=True, random_state=SEED))
-print(classification_report(y, previsto))
+        # Conta os tokens de cada texto, para saber quantos passam do limite
+        n_tokens = [len(t) for t in modelo.tokenizer(textos_modelo)["input_ids"]]
 
-ConfusionMatrixDisplay.from_predictions(y, previsto, cmap="Blues",
-                                        xticks_rotation=45, colorbar=False)
-plt.gcf().set_size_inches(8, 7)
-plt.tight_layout()
-plt.savefig(ROOT / "matriz_confusao.png", dpi=150)
+        # Transforma os textos em vetores e mede quanto tempo isso leva
+        inicio = time.perf_counter()
+        embeddings = modelo.encode(textos_modelo)
+        tempo = time.perf_counter() - inicio
+        print(nome, tamanho, embeddings.shape)  # (número de textos, tamanho do vetor)
 
-erros = treino.assign(previsto=previsto)[previsto != y]
-print(erros[["id", "titulo", "categoria", "previsto"]].to_string(index=False))
+        # Salva um arquivo por combinação, na mesma ordem das linhas do corpus.csv
+        np.save(f"data/processed/embeddings_{nome}_{tamanho}.npy", embeddings)
+        if (nome, tamanho) == ESCOLHIDO:
+            np.save("data/processed/embeddings.npy", embeddings)
 
+        linhas.append({"modelo": nome, "max_seq_length": tamanho,
+                       "dimensao": embeddings.shape[1], "max_tokens": max(n_tokens),
+                       "cortadas": sum(n > tamanho for n in n_tokens),
+                       "tempo_s": round(tempo, 1)})
 
-# 5. Modelo final, treinado com todas as notícias rotuladas
-busca.fit(X, y)
-print("\nModelo escolhido:", busca.best_params_)
+# 4. Salva as notícias na mesma ordem dos vetores
+corpus.to_csv("data/processed/corpus.csv", index=False)
 
-novos["categoria_prevista"] = busca.predict(novos["texto_modelo"])
-novos[["id", "categoria_prevista"]].to_csv(ROOT / "previsoes.csv", index=False)
-print(novos[["id", "categoria_prevista", "titulo"]].to_string(index=False))
-
-# Textos quase vazios não têm informação suficiente para uma previsão confiável
-curtos = novos.loc[novos["n_palavras"] < 10, "id"].tolist()
-print("\nRevisar manualmente (texto muito curto):", curtos)
+# 5. Resumo de todas as combinações, em CSV e em tabela para o README
+tabela = pd.DataFrame(linhas)
+tabela.to_csv("data/processed/resumo_embeddings.csv", index=False)
+print("\n| " + " | ".join(tabela.columns) + " |")
+print("|" + "---|" * len(tabela.columns))
+for _, linha in tabela.iterrows():
+    print("| " + " | ".join(str(v) for v in linha) + " |")

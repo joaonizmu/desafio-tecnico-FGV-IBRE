@@ -1,0 +1,25 @@
+embedding,classificador,f1_macro,desvio
+embeddings_mpnet_128,reg. logística,0.87,0.083
+embeddings_mpnet_256,reg. logística,0.866,0.09
+embeddings_mpnet_512,reg. logística,0.866,0.09
+embeddings_mpnet_128,SVM linear,0.862,0.09
+embeddings_mpnet_256,SVM linear,0.862,0.09
+embeddings_mpnet_512,SVM linear,0.862,0.09
+embeddings_minilm_128,SVM linear,0.849,0.1
+embeddings_e5-base_256,SVM linear,0.847,0.125
+embeddings_minilm_512,SVM linear,0.847,0.098
+embeddings_minilm_256,SVM linear,0.847,0.098
+embeddings_e5-base_512,SVM linear,0.847,0.125
+embeddings_e5-base_128,SVM linear,0.844,0.129
+embeddings_e5-base_128,reg. logística,0.835,0.139
+embeddings_e5-base_256,reg. logística,0.835,0.139
+embeddings_e5-base_512,reg. logística,0.835,0.139
+embeddings_e5-small_128,SVM linear,0.832,0.136
+embeddings_e5-small_512,SVM linear,0.831,0.137
+embeddings_e5-small_256,SVM linear,0.831,0.137
+embeddings_minilm_128,reg. logística,0.831,0.101
+embeddings_minilm_256,reg. logística,0.829,0.098
+embeddings_minilm_512,reg. logística,0.829,0.098
+embeddings_e5-small_128,reg. logística,0.815,0.124
+embeddings_e5-small_256,reg. logística,0.813,0.128
+embeddings_e5-small_512,reg. logística,0.813,0.128

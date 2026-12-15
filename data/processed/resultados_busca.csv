@@ -1,0 +1,145 @@
+id,titulo,score,consulta,modelo,max_seq_length,posicao
+1,"Despesa com juros da dívida pública chega a 6,2% do PIB em doze meses",0.7773105,déficit fiscal e endividamento do governo,minilm,128,1
+40,"Governo central tem déficit primário de R$ 18,4 bilhões em maio",0.75836474,déficit fiscal e endividamento do governo,minilm,128,2
+60,"Dívida bruta do governo geral sobe para 78,1% do PIB",0.73806393,déficit fiscal e endividamento do governo,minilm,128,3
+63,"Indústria fecha vagas em dois meses seguidos, mostram dados do Caged",0.71344733,queda da atividade industrial,minilm,128,1
+48,"Produção industrial recua 0,9% em abril e interrompe sequência de altas",0.60479873,queda da atividade industrial,minilm,128,2
+41,"INCC-M sobe 0,62% e custo da construção reflete reajuste da mão de obra",0.5637388,queda da atividade industrial,minilm,128,3
+22,"Dólar fecha acima de R$ 5,50 com aversão a risco no exterior",0.59603035,valorização do dólar e impacto nas exportações,minilm,128,1
+6,Real tem a maior desvalorização entre moedas emergentes em 2024,0.5507364,valorização do dólar e impacto nas exportações,minilm,128,2
+38,Importações de bens de capital caem 5% e refletem juros elevados,0.54526806,valorização do dólar e impacto nas exportações,minilm,128,3
+17,"Gastos com benefícios previdenciários crescem 8,1% e pressionam o teto de gastos",0.52957106,custo de vida das famílias,minilm,128,1
+49,Rendimento médio real dos trabalhadores atinge o maior valor da série,0.50510776,custo de vida das famílias,minilm,128,2
+8,"Expectativa de inflação dos consumidores recua em setembro, aponta sondagem",0.4738309,custo de vida das famílias,minilm,128,3
+1,"Despesa com juros da dívida pública chega a 6,2% do PIB em doze meses",0.7773105,déficit fiscal e endividamento do governo,minilm,256,1
+40,"Governo central tem déficit primário de R$ 18,4 bilhões em maio",0.75836474,déficit fiscal e endividamento do governo,minilm,256,2
+60,"Dívida bruta do governo geral sobe para 78,1% do PIB",0.73806393,déficit fiscal e endividamento do governo,minilm,256,3
+63,"Indústria fecha vagas em dois meses seguidos, mostram dados do Caged",0.71344733,queda da atividade industrial,minilm,256,1
+48,"Produção industrial recua 0,9% em abril e interrompe sequência de altas",0.60479873,queda da atividade industrial,minilm,256,2
+41,"INCC-M sobe 0,62% e custo da construção reflete reajuste da mão de obra",0.5637388,queda da atividade industrial,minilm,256,3
+22,"Dólar fecha acima de R$ 5,50 com aversão a risco no exterior",0.59603035,valorização do dólar e impacto nas exportações,minilm,256,1
+6,Real tem a maior desvalorização entre moedas emergentes em 2024,0.5507364,valorização do dólar e impacto nas exportações,minilm,256,2
+38,Importações de bens de capital caem 5% e refletem juros elevados,0.54526806,valorização do dólar e impacto nas exportações,minilm,256,3
+17,"Gastos com benefícios previdenciários crescem 8,1% e pressionam o teto de gastos",0.52957106,custo de vida das famílias,minilm,256,1
+49,Rendimento médio real dos trabalhadores atinge o maior valor da série,0.50510776,custo de vida das famílias,minilm,256,2
+8,"Expectativa de inflação dos consumidores recua em setembro, aponta sondagem",0.4738309,custo de vida das famílias,minilm,256,3
+1,"Despesa com juros da dívida pública chega a 6,2% do PIB em doze meses",0.7773105,déficit fiscal e endividamento do governo,minilm,512,1
+40,"Governo central tem déficit primário de R$ 18,4 bilhões em maio",0.75836474,déficit fiscal e endividamento do governo,minilm,512,2
+60,"Dívida bruta do governo geral sobe para 78,1% do PIB",0.73806393,déficit fiscal e endividamento do governo,minilm,512,3
+63,"Indústria fecha vagas em dois meses seguidos, mostram dados do Caged",0.71344733,queda da atividade industrial,minilm,512,1
+48,"Produção industrial recua 0,9% em abril e interrompe sequência de altas",0.60479873,queda da atividade industrial,minilm,512,2
+41,"INCC-M sobe 0,62% e custo da construção reflete reajuste da mão de obra",0.5637388,queda da atividade industrial,minilm,512,3
+22,"Dólar fecha acima de R$ 5,50 com aversão a risco no exterior",0.59603035,valorização do dólar e impacto nas exportações,minilm,512,1
+6,Real tem a maior desvalorização entre moedas emergentes em 2024,0.5507364,valorização do dólar e impacto nas exportações,minilm,512,2
+38,Importações de bens de capital caem 5% e refletem juros elevados,0.54526806,valorização do dólar e impacto nas exportações,minilm,512,3
+17,"Gastos com benefícios previdenciários crescem 8,1% e pressionam o teto de gastos",0.52957106,custo de vida das famílias,minilm,512,1
+49,Rendimento médio real dos trabalhadores atinge o maior valor da série,0.50510776,custo de vida das famílias,minilm,512,2
+8,"Expectativa de inflação dos consumidores recua em setembro, aponta sondagem",0.4738309,custo de vida das famílias,minilm,512,3
+40,"Governo central tem déficit primário de R$ 18,4 bilhões em maio",0.82955754,déficit fiscal e endividamento do governo,mpnet,128,1
+1,"Despesa com juros da dívida pública chega a 6,2% do PIB em doze meses",0.8176056,déficit fiscal e endividamento do governo,mpnet,128,2
+39,"Projeção de déficit primário para 2025 sobe para 0,7% do PIB, mostra consenso de mercado",0.75893295,déficit fiscal e endividamento do governo,mpnet,128,3
+48,"Produção industrial recua 0,9% em abril e interrompe sequência de altas",0.73305964,queda da atividade industrial,mpnet,128,1
+63,"Indústria fecha vagas em dois meses seguidos, mostram dados do Caged",0.71873796,queda da atividade industrial,mpnet,128,2
+28,"Subutilização da força de trabalho cai para 15,7% e é a menor desde 2015",0.5665367,queda da atividade industrial,mpnet,128,3
+38,Importações de bens de capital caem 5% e refletem juros elevados,0.63014585,valorização do dólar e impacto nas exportações,mpnet,128,1
+22,"Dólar fecha acima de R$ 5,50 com aversão a risco no exterior",0.5973802,valorização do dólar e impacto nas exportações,mpnet,128,2
+24,"Balança comercial tem superávit de US$ 8,3 bilhões em agosto",0.58756137,valorização do dólar e impacto nas exportações,mpnet,128,3
+49,Rendimento médio real dos trabalhadores atinge o maior valor da série,0.5862754,custo de vida das famílias,mpnet,128,1
+8,"Expectativa de inflação dos consumidores recua em setembro, aponta sondagem",0.56646293,custo de vida das famílias,mpnet,128,2
+20,Inflação de serviços segue resistente e preocupa analistas,0.5351788,custo de vida das famílias,mpnet,128,3
+40,"Governo central tem déficit primário de R$ 18,4 bilhões em maio",0.82955754,déficit fiscal e endividamento do governo,mpnet,256,1
+1,"Despesa com juros da dívida pública chega a 6,2% do PIB em doze meses",0.8176056,déficit fiscal e endividamento do governo,mpnet,256,2
+39,"Projeção de déficit primário para 2025 sobe para 0,7% do PIB, mostra consenso de mercado",0.75893295,déficit fiscal e endividamento do governo,mpnet,256,3
+48,"Produção industrial recua 0,9% em abril e interrompe sequência de altas",0.73305964,queda da atividade industrial,mpnet,256,1
+63,"Indústria fecha vagas em dois meses seguidos, mostram dados do Caged",0.71873796,queda da atividade industrial,mpnet,256,2
+28,"Subutilização da força de trabalho cai para 15,7% e é a menor desde 2015",0.5665367,queda da atividade industrial,mpnet,256,3
+38,Importações de bens de capital caem 5% e refletem juros elevados,0.63014585,valorização do dólar e impacto nas exportações,mpnet,256,1
+22,"Dólar fecha acima de R$ 5,50 com aversão a risco no exterior",0.5973802,valorização do dólar e impacto nas exportações,mpnet,256,2
+24,"Balança comercial tem superávit de US$ 8,3 bilhões em agosto",0.58756137,valorização do dólar e impacto nas exportações,mpnet,256,3
+49,Rendimento médio real dos trabalhadores atinge o maior valor da série,0.5862754,custo de vida das famílias,mpnet,256,1
+8,"Expectativa de inflação dos consumidores recua em setembro, aponta sondagem",0.56646293,custo de vida das famílias,mpnet,256,2
+20,Inflação de serviços segue resistente e preocupa analistas,0.5351788,custo de vida das famílias,mpnet,256,3
+40,"Governo central tem déficit primário de R$ 18,4 bilhões em maio",0.82955754,déficit fiscal e endividamento do governo,mpnet,512,1
+1,"Despesa com juros da dívida pública chega a 6,2% do PIB em doze meses",0.8176056,déficit fiscal e endividamento do governo,mpnet,512,2
+39,"Projeção de déficit primário para 2025 sobe para 0,7% do PIB, mostra consenso de mercado",0.75893295,déficit fiscal e endividamento do governo,mpnet,512,3
+48,"Produção industrial recua 0,9% em abril e interrompe sequência de altas",0.73305964,queda da atividade industrial,mpnet,512,1
+63,"Indústria fecha vagas em dois meses seguidos, mostram dados do Caged",0.71873796,queda da atividade industrial,mpnet,512,2
+28,"Subutilização da força de trabalho cai para 15,7% e é a menor desde 2015",0.5665367,queda da atividade industrial,mpnet,512,3
+38,Importações de bens de capital caem 5% e refletem juros elevados,0.63014585,valorização do dólar e impacto nas exportações,mpnet,512,1
+22,"Dólar fecha acima de R$ 5,50 com aversão a risco no exterior",0.5973802,valorização do dólar e impacto nas exportações,mpnet,512,2
+24,"Balança comercial tem superávit de US$ 8,3 bilhões em agosto",0.58756137,valorização do dólar e impacto nas exportações,mpnet,512,3
+49,Rendimento médio real dos trabalhadores atinge o maior valor da série,0.5862754,custo de vida das famílias,mpnet,512,1
+8,"Expectativa de inflação dos consumidores recua em setembro, aponta sondagem",0.56646293,custo de vida das famílias,mpnet,512,2
+20,Inflação de serviços segue resistente e preocupa analistas,0.5351788,custo de vida das famílias,mpnet,512,3
+60,"Dívida bruta do governo geral sobe para 78,1% do PIB",0.86895233,déficit fiscal e endividamento do governo,e5-small,128,1
+40,"Governo central tem déficit primário de R$ 18,4 bilhões em maio",0.867878,déficit fiscal e endividamento do governo,e5-small,128,2
+1,"Despesa com juros da dívida pública chega a 6,2% do PIB em doze meses",0.8677976,déficit fiscal e endividamento do governo,e5-small,128,3
+48,"Produção industrial recua 0,9% em abril e interrompe sequência de altas",0.88707864,queda da atividade industrial,e5-small,128,1
+63,"Indústria fecha vagas em dois meses seguidos, mostram dados do Caged",0.8823024,queda da atividade industrial,e5-small,128,2
+33,"Taxa de desocupação cai para 6,6% no trimestre encerrado em abril",0.8664459,queda da atividade industrial,e5-small,128,3
+47,Nota curta,0.8745734,valorização do dólar e impacto nas exportações,e5-small,128,1
+22,"Dólar fecha acima de R$ 5,50 com aversão a risco no exterior",0.86460155,valorização do dólar e impacto nas exportações,e5-small,128,2
+7,Reservas internacionais sobem para US$ 361 bilhões após leilões do Banco Central,0.8634286,valorização do dólar e impacto nas exportações,e5-small,128,3
+8,"Expectativa de inflação dos consumidores recua em setembro, aponta sondagem",0.86154795,custo de vida das famílias,e5-small,128,1
+17,"Gastos com benefícios previdenciários crescem 8,1% e pressionam o teto de gastos",0.8562206,custo de vida das famílias,e5-small,128,2
+51,IPC-S acelera na segunda quadrissemana de julho com alta dos alimentos in natura,0.8520894,custo de vida das famílias,e5-small,128,3
+60,"Dívida bruta do governo geral sobe para 78,1% do PIB",0.86895233,déficit fiscal e endividamento do governo,e5-small,256,1
+40,"Governo central tem déficit primário de R$ 18,4 bilhões em maio",0.867878,déficit fiscal e endividamento do governo,e5-small,256,2
+1,"Despesa com juros da dívida pública chega a 6,2% do PIB em doze meses",0.8677976,déficit fiscal e endividamento do governo,e5-small,256,3
+48,"Produção industrial recua 0,9% em abril e interrompe sequência de altas",0.88707864,queda da atividade industrial,e5-small,256,1
+63,"Indústria fecha vagas em dois meses seguidos, mostram dados do Caged",0.8823024,queda da atividade industrial,e5-small,256,2
+33,"Taxa de desocupação cai para 6,6% no trimestre encerrado em abril",0.8664459,queda da atividade industrial,e5-small,256,3
+47,Nota curta,0.8745734,valorização do dólar e impacto nas exportações,e5-small,256,1
+22,"Dólar fecha acima de R$ 5,50 com aversão a risco no exterior",0.86460155,valorização do dólar e impacto nas exportações,e5-small,256,2
+7,Reservas internacionais sobem para US$ 361 bilhões após leilões do Banco Central,0.8634286,valorização do dólar e impacto nas exportações,e5-small,256,3
+8,"Expectativa de inflação dos consumidores recua em setembro, aponta sondagem",0.86154795,custo de vida das famílias,e5-small,256,1
+17,"Gastos com benefícios previdenciários crescem 8,1% e pressionam o teto de gastos",0.8562206,custo de vida das famílias,e5-small,256,2
+51,IPC-S acelera na segunda quadrissemana de julho com alta dos alimentos in natura,0.8520894,custo de vida das famílias,e5-small,256,3
+60,"Dívida bruta do governo geral sobe para 78,1% do PIB",0.86895233,déficit fiscal e endividamento do governo,e5-small,512,1
+40,"Governo central tem déficit primário de R$ 18,4 bilhões em maio",0.867878,déficit fiscal e endividamento do governo,e5-small,512,2
+1,"Despesa com juros da dívida pública chega a 6,2% do PIB em doze meses",0.8677976,déficit fiscal e endividamento do governo,e5-small,512,3
+48,"Produção industrial recua 0,9% em abril e interrompe sequência de altas",0.88707864,queda da atividade industrial,e5-small,512,1
+63,"Indústria fecha vagas em dois meses seguidos, mostram dados do Caged",0.8823024,queda da atividade industrial,e5-small,512,2
+33,"Taxa de desocupação cai para 6,6% no trimestre encerrado em abril",0.8664459,queda da atividade industrial,e5-small,512,3
+47,Nota curta,0.8745734,valorização do dólar e impacto nas exportações,e5-small,512,1
+22,"Dólar fecha acima de R$ 5,50 com aversão a risco no exterior",0.86460155,valorização do dólar e impacto nas exportações,e5-small,512,2
+7,Reservas internacionais sobem para US$ 361 bilhões após leilões do Banco Central,0.8634286,valorização do dólar e impacto nas exportações,e5-small,512,3
+8,"Expectativa de inflação dos consumidores recua em setembro, aponta sondagem",0.86154795,custo de vida das famílias,e5-small,512,1
+17,"Gastos com benefícios previdenciários crescem 8,1% e pressionam o teto de gastos",0.8562206,custo de vida das famílias,e5-small,512,2
+51,IPC-S acelera na segunda quadrissemana de julho com alta dos alimentos in natura,0.8520894,custo de vida das famílias,e5-small,512,3
+40,"Governo central tem déficit primário de R$ 18,4 bilhões em maio",0.88038695,déficit fiscal e endividamento do governo,e5-base,128,1
+57,Governo bloqueia R$ 15 bilhões do Orçamento para cumprir meta fiscal,0.8795773,déficit fiscal e endividamento do governo,e5-base,128,2
+1,"Despesa com juros da dívida pública chega a 6,2% do PIB em doze meses",0.8758962,déficit fiscal e endividamento do governo,e5-base,128,3
+48,"Produção industrial recua 0,9% em abril e interrompe sequência de altas",0.88239086,queda da atividade industrial,e5-base,128,1
+63,"Indústria fecha vagas em dois meses seguidos, mostram dados do Caged",0.8742006,queda da atividade industrial,e5-base,128,2
+42,IPA agropecuário recua e reduz pressão sobre os preços ao consumidor,0.85581446,queda da atividade industrial,e5-base,128,3
+47,Nota curta,0.89078784,valorização do dólar e impacto nas exportações,e5-base,128,1
+6,Real tem a maior desvalorização entre moedas emergentes em 2024,0.8839207,valorização do dólar e impacto nas exportações,e5-base,128,2
+22,"Dólar fecha acima de R$ 5,50 com aversão a risco no exterior",0.880806,valorização do dólar e impacto nas exportações,e5-base,128,3
+17,"Gastos com benefícios previdenciários crescem 8,1% e pressionam o teto de gastos",0.8602156,custo de vida das famílias,e5-base,128,1
+47,Nota curta,0.8571503,custo de vida das famílias,e5-base,128,2
+8,"Expectativa de inflação dos consumidores recua em setembro, aponta sondagem",0.85313326,custo de vida das famílias,e5-base,128,3
+40,"Governo central tem déficit primário de R$ 18,4 bilhões em maio",0.88038695,déficit fiscal e endividamento do governo,e5-base,256,1
+57,Governo bloqueia R$ 15 bilhões do Orçamento para cumprir meta fiscal,0.8795773,déficit fiscal e endividamento do governo,e5-base,256,2
+1,"Despesa com juros da dívida pública chega a 6,2% do PIB em doze meses",0.8758962,déficit fiscal e endividamento do governo,e5-base,256,3
+48,"Produção industrial recua 0,9% em abril e interrompe sequência de altas",0.88239086,queda da atividade industrial,e5-base,256,1
+63,"Indústria fecha vagas em dois meses seguidos, mostram dados do Caged",0.8742006,queda da atividade industrial,e5-base,256,2
+42,IPA agropecuário recua e reduz pressão sobre os preços ao consumidor,0.85581446,queda da atividade industrial,e5-base,256,3
+47,Nota curta,0.89078784,valorização do dólar e impacto nas exportações,e5-base,256,1
+6,Real tem a maior desvalorização entre moedas emergentes em 2024,0.8839207,valorização do dólar e impacto nas exportações,e5-base,256,2
+22,"Dólar fecha acima de R$ 5,50 com aversão a risco no exterior",0.880806,valorização do dólar e impacto nas exportações,e5-base,256,3
+17,"Gastos com benefícios previdenciários crescem 8,1% e pressionam o teto de gastos",0.8602156,custo de vida das famílias,e5-base,256,1
+47,Nota curta,0.8571503,custo de vida das famílias,e5-base,256,2
+8,"Expectativa de inflação dos consumidores recua em setembro, aponta sondagem",0.85313326,custo de vida das famílias,e5-base,256,3
+40,"Governo central tem déficit primário de R$ 18,4 bilhões em maio",0.88038695,déficit fiscal e endividamento do governo,e5-base,512,1
+57,Governo bloqueia R$ 15 bilhões do Orçamento para cumprir meta fiscal,0.8795773,déficit fiscal e endividamento do governo,e5-base,512,2
+1,"Despesa com juros da dívida pública chega a 6,2% do PIB em doze meses",0.8758962,déficit fiscal e endividamento do governo,e5-base,512,3
+48,"Produção industrial recua 0,9% em abril e interrompe sequência de altas",0.88239086,queda da atividade industrial,e5-base,512,1
+63,"Indústria fecha vagas em dois meses seguidos, mostram dados do Caged",0.8742006,queda da atividade industrial,e5-base,512,2
+42,IPA agropecuário recua e reduz pressão sobre os preços ao consumidor,0.85581446,queda da atividade industrial,e5-base,512,3
+47,Nota curta,0.89078784,valorização do dólar e impacto nas exportações,e5-base,512,1
+6,Real tem a maior desvalorização entre moedas emergentes em 2024,0.8839207,valorização do dólar e impacto nas exportações,e5-base,512,2
+22,"Dólar fecha acima de R$ 5,50 com aversão a risco no exterior",0.880806,valorização do dólar e impacto nas exportações,e5-base,512,3
+17,"Gastos com benefícios previdenciários crescem 8,1% e pressionam o teto de gastos",0.8602156,custo de vida das famílias,e5-base,512,1
+47,Nota curta,0.8571503,custo de vida das famílias,e5-base,512,2
+8,"Expectativa de inflação dos consumidores recua em setembro, aponta sondagem",0.85313326,custo de vida das famílias,e5-base,512,3
