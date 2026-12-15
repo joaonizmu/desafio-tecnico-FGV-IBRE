@@ -108,7 +108,7 @@ Em `data/processed/`:
 
 ## Geração de embeddings
 
-O script `source/embeddings.py` transforma cada notícia em um vetor numérico (embedding) com a biblioteca `sentence-transformers`. Como não há um critério óbvio para escolher o modelo, esta etapa foi tratada como um pequeno experimento: levantar hipóteses, gerar vários embeddings e decidir só depois, com os resultados da busca (Etapa 3) e da classificação (Etapa 4).
+O script `source/embeddings.py` transforma cada notícia em um vetor numérico (embedding) com a biblioteca `sentence-transformers`. Como não há um critério óbvio para escolher o modelo, esta etapa foi tratada como um pequeno experimento: levantar hipóteses, gerar vários embeddings e decidir só depois, com os resultados da busca (Etapa 3) e da classificação com embeddings (bônus da Etapa 4).
 
 Para gerar tudo, rode `python source/embeddings.py` na raiz do projeto.
 
@@ -155,8 +155,147 @@ A hipótese é verificada no `resumo_embeddings.csv`: `max_tokens` mostra o maio
 
 ### Limitações
 
-- **Esta etapa não diz qual embedding é melhor.** Um embedding só é bom ou ruim para uma tarefa, e por isso a avaliação fica para a busca (Etapa 3) e para a classificação (Etapa 4).
+- **Esta etapa não diz qual embedding é melhor.** Um embedding só é bom ou ruim para uma tarefa, e por isso a avaliação fica para a busca (Etapa 3) e para a classificação com embeddings (bônus da Etapa 4).
 - **Prefixo dos E5:** `query: ` foi usado em todos os textos. Usar `passage: ` nas notícias seria outra variação, que não foi testada.
 - **Quatro modelos:** é um recorte pequeno dos modelos disponíveis, escolhido para ter um desenho simples e rodar em qualquer máquina.
 
-O modelo escolhido para a busca será definido na seção da Etapa 3, depois de comparar todas as combinações.
+O embedding escolhido será definido com base na métrica da Etapa 4.
+
+
+## Classificação de temas
+
+O script `source/classificacao.py` prevê a categoria das 13 notícias sem tema a partir do texto, representado com TF-IDF e treinado nas 48 notícias com categoria. Para rodar, use `python source/classificacao.py` na raiz do projeto, depois da engenharia de atributos. O bônus com embeddings só roda se `source/embeddings.py` já tiver sido executado; sem ele, o script avisa e segue normalmente. Requer `scikit-learn` 1.10 ou superior.
+
+Saídas:
+
+- `previsoes.csv`: `id` e `categoria_prevista` das 13 notícias sem categoria;
+- `matriz_confusao.png`: erros e acertos de cada categoria na validação;
+- `data/processed/resultados_classificacao_embeddings.csv` e `embedding_escolhido.csv`: resultados do bônus.
+
+### Abordagem
+
+A entrada é `texto_modelo` (título + texto limpo). O TF-IDF dá mais peso a termos frequentes em uma notícia e raros no conjunto, o que ajuda a diferenciar os temas. Como não há um modelo óbvio para 48 textos, foram testadas 8 combinações de representação e classificador, e o código escolhe a melhor dentro da validação.
+
+| Representação (TF-IDF) | Classificadores |
+|---|---|
+| Palavras e pares de palavras, sem stopwords | Regressão logística (`alpha` 1 e 0,1) |
+| Sequências de 3 a 5 letras | SVM linear |
+| | Complement Naive Bayes |
+
+- **Hipótese dos classificadores:** modelos lineares costumam funcionar bem com poucos exemplos e muitos atributos, e o Complement NB foi desenhado para classificação de texto.
+- **Hipótese das letras:** sequências de letras captam variações da mesma palavra (como "inflação" e "inflacionário"), o que pode ajudar quando há poucos exemplos.
+
+### Validação e métricas
+
+- **Validação cruzada estratificada, 4 partes repetidas 10 vezes.** São só 48 notícias (8 por tema), então cada parte de teste tem 12 notícias e um único sorteio mudaria muito o resultado. A repetição estabiliza a média, e "estratificada" mantém os temas na mesma proporção em todas as partes.
+- **Validação aninhada.** A escolha da melhor combinação é feita só com os dados de treino de cada parte, e a parte de teste nunca participa dela. Escolher o modelo e medi-lo nos mesmos dados daria um número otimista.
+- **Sem vazamento.** O TF-IDF fica dentro de um pipeline e é ajustado só com o treino de cada parte.
+- **Métrica principal: F1 macro**, a média do F1 de cada tema com o mesmo peso, o que evita que um tema bem previsto esconda outro mal previsto. Também são mostrados a acurácia, a precisão e o recall por tema.
+- **Baseline:** um palpite aleatório, para saber o que significa "melhor que nada".
+
+### Resultados
+
+| Modelo | F1 macro |
+|---|---|
+| TF-IDF (validação aninhada) | 0,79 ± 0,12 |
+| Baseline aleatório | 0,12 ± 0,09 |
+
+O desvio é entre as 40 partes de teste, cada uma com 12 notícias, e por isso é alto: o resultado real fica em uma faixa larga em torno de 0,79. O modelo escolhido para as previsões foi o **Complement NB com TF-IDF de letras (3 a 5)**.
+
+A matriz de confusão e o relatório por tema vêm de uma única divisão em 4 partes: acurácia de 0,81 (39 acertos em 48) e F1 macro de 0,81, coerentes com a média de 0,79.
+
+| Tema | Precisão | Recall | F1 |
+|---|---|---|---|
+| Atividade Econômica | 0,71 | 0,62 | 0,67 |
+| Contas Públicas | 0,70 | 0,88 | 0,78 |
+| Inflação | 0,80 | 1,00 | 0,89 |
+| Mercado de Trabalho | 1,00 | 0,88 | 0,93 |
+| Política Monetária | 0,78 | 0,88 | 0,82 |
+| Setor Externo e Câmbio | 1,00 | 0,62 | 0,77 |
+
+![Matriz de confusão](matriz_confusao.png)
+
+### Onde o modelo erra
+
+Foram 9 erros em 48 notícias:
+
+| id | Título | Tema real | Previsto |
+|---|---|---|---|
+| 6 | Real tem a maior desvalorização entre moedas emergentes em 2024 | Setor Externo e Câmbio | Política Monetária |
+| 11 | Banco Central ajusta regras de depósito compulsório sobre depósitos à vista | Política Monetária | Contas Públicas |
+| 23 | Reajustes salariais em negociações coletivas superam a inflação pelo décimo mês seguido | Mercado de Trabalho | Inflação |
+| 34 | Safra recorde de soja eleva a projeção de crescimento do PIB agropecuário | Atividade Econômica | Contas Públicas |
+| 35 | Câmara aprova regulamentação da reforma tributária e define alíquota de referência | Contas Públicas | Atividade Econômica |
+| 38 | Importações de bens de capital caem 5% e refletem juros elevados | Setor Externo e Câmbio | Atividade Econômica |
+| 43 | IBC-Br indica expansão de 0,3% da atividade econômica em setembro | Atividade Econômica | Política Monetária |
+| 48 | Produção industrial recua 0,9% em abril e interrompe sequência de altas | Atividade Econômica | Inflação |
+| 50 | Déficit em transações correntes soma US$ 3,9 bilhões em setembro | Setor Externo e Câmbio | Contas Públicas |
+
+- **Atividade Econômica e Setor Externo e Câmbio** têm o menor recall (0,62), com 3 erros cada. Atividade Econômica já aparecia misturada com outros temas na EDA, e o resultado confirma essa dificuldade.
+- **Inflação e Contas Públicas** recebem notícias de outros temas (precisão de 0,80 e 0,70).
+- **Hipótese para os erros:** o termo mais forte do título parece pesar mais que o assunto principal. É o caso de "inflação" (id 23) e "déficit" (id 50). Essa é uma leitura dos títulos, não um teste.
+
+### Previsões e confiança
+
+| id | Título | Categoria prevista |
+|---|---|---|
+| 4 | Vendas no varejo avançam 0,7% em julho com impulso do comércio de supermercados | Atividade Econômica |
+| 16 | Juros futuros sobem após fala de dirigente do Banco Central | Política Monetária |
+| 22 | Dólar fecha acima de R$ 5,50 com aversão a risco no exterior | Setor Externo e Câmbio |
+| 27 | Tesouro capta R$ 31 bilhões em leilão de títulos públicos com alta nas taxas | Contas Públicas |
+| 29 | Número de trabalhadores por aplicativo passa de 1,7 milhão, aponta IBGE | Mercado de Trabalho |
+| 31 | Confiança do comércio cai pelo segundo mês seguido, aponta sondagem | Inflação |
+| 33 | Taxa de desocupação cai para 6,6% no trimestre encerrado em abril | Mercado de Trabalho |
+| 37 | Fed mantém juros nos EUA e Copom avalia impacto sobre a política monetária brasileira | Política Monetária |
+| 41 | INCC-M sobe 0,62% e custo da construção reflete reajuste da mão de obra | Inflação |
+| 42 | IPA agropecuário recua e reduz pressão sobre os preços ao consumidor | Inflação |
+| 47 | Nota curta | Setor Externo e Câmbio |
+| 60 | Dívida bruta do governo geral sobe para 78,1% do PIB | Contas Públicas |
+| 61 | Banco Central faz leilão de linha de US$ 2 bilhões para conter volatilidade do câmbio | Setor Externo e Câmbio |
+
+A confiança é **moderada**. Pela validação, o esperado é acertar cerca de 8 em cada 10 notícias, ou seja, 2 a 3 erros entre as 13, com uma margem de incerteza grande por causa do tamanho da base. O Complement NB não fornece probabilidades confiáveis, então não há uma nota de confiança por notícia.
+
+- **id 47:** o texto tem uma única palavra ("Dólar.") e não há conteúdo para classificar. A previsão não tem base, e o código sinaliza textos com menos de 10 palavras para revisão manual.
+- **id 31:** a previsão (Inflação) parece duvidosa. Uma sondagem de confiança do comércio parece mais próxima de Atividade Econômica.
+- **As outras 11:** os temas previstos combinam com os títulos. Esta é uma leitura minha, e não um rótulo verdadeiro.
+
+Por isso, as previsões servem como uma primeira triagem, e o ideal é revisar as notícias 31 e 47 antes de usá-las.
+
+### Bônus: embeddings como outra forma de representar o texto
+
+Como bônus do desafio, os 12 embeddings da Etapa 2 (4 modelos × 3 tamanhos) foram usados como atributos de uma regressão logística e de um SVM linear, com a mesma validação de 4 partes × 10 repetições do TF-IDF. Essa comparação **não é aninhada**: a melhor entre 24 combinações tende a ser otimista.
+
+| Modelo | `max_seq_length` | Reg. logística | SVM linear |
+|---|---|---|---|
+| mpnet | 128 | 0,870 ± 0,08 | 0,862 ± 0,09 |
+| mpnet | 256 | 0,866 ± 0,09 | 0,862 ± 0,09 |
+| mpnet | 512 | 0,866 ± 0,09 | 0,862 ± 0,09 |
+| minilm | 128 | 0,831 ± 0,10 | 0,849 ± 0,10 |
+| minilm | 256 | 0,829 ± 0,10 | 0,847 ± 0,10 |
+| minilm | 512 | 0,829 ± 0,10 | 0,847 ± 0,10 |
+| e5-base | 128 | 0,835 ± 0,14 | 0,844 ± 0,13 |
+| e5-base | 256 | 0,835 ± 0,14 | 0,847 ± 0,12 |
+| e5-base | 512 | 0,835 ± 0,14 | 0,847 ± 0,12 |
+| e5-small | 128 | 0,815 ± 0,12 | 0,832 ± 0,14 |
+| e5-small | 256 | 0,813 ± 0,13 | 0,831 ± 0,14 |
+| e5-small | 512 | 0,813 ± 0,13 | 0,831 ± 0,14 |
+
+- **256 e 512 deram resultados idênticos** nos 8 pares (4 modelos × 2 classificadores). Isso indica que nenhum texto passa de 256 tokens, o que pode ser conferido na coluna `cortadas` do `resumo_embeddings.csv`. O 128 muda o resultado em 6 dos 8 casos, por no máximo 0,004, em qualquer direção, e isso indica que cortar o final dos textos quase não altera a classificação. A hipótese é que o título e o início da notícia já carregam o tema.
+- **H1, tamanho:** os modelos maiores ficaram na frente, por pouco: mpnet contra MiniLM (0,866 contra 0,847) e e5-base contra e5-small (0,847 contra 0,831), sempre no melhor classificador com 256. O sentido é o previsto, mas a diferença de cerca de 0,02 é bem menor que o desvio (0,09 a 0,14).
+- **H2, família:** os modelos paraphrase ficaram ligeiramente acima dos E5 nos dois pares de mesmo tamanho (MiniLM contra e5-small, mpnet contra e5-base), por 0,016 a 0,019. Uma explicação possível é o treino para reconhecer frases com o mesmo sentido, mas esta base não permite testá-la.
+- **H3, custo:** o ganho de um modelo maior é pequeno diante do ruído, e o mpnet tem mais que o dobro do tamanho do MiniLM (278 mi contra 118 mi de parâmetros).
+
+**Embedding escolhido.** A regra do código é ficar com o maior F1 macro médio, e ela escolhe o **`paraphrase-multilingual-mpnet-base-v2` com `max_seq_length` 128 e regressão logística** (0,870 ± 0,08). Três ressalvas:
+
+- A diferença para o mesmo modelo com 256 (0,866) é de 0,004 e está no ruído.
+- O mpnet ficou na frente do MiniLM por cerca de 0,02, também no ruído, e se o peso do modelo importar, o MiniLM (0,847) é uma alternativa defensável.
+- Os resultados de todos os embeddings ficam entre 0,81 e 0,87, acima dos 0,79 do TF-IDF, mas essa comparação favorece os embeddings (não é aninhada e há 24 combinações). Eles provavelmente ajudam, mas não está comprovado.
+
+As previsões do `previsoes.csv` continuam vindo do TF-IDF, como pede o desafio, e o embedding escolhido é o que segue para a busca.
+
+### Limitações
+
+- **Poucos dados:** 48 notícias de treino e 12 em cada parte de teste, então todos os números têm uma margem de incerteza grande.
+- **Escolhas feitas olhando os dados:** a lista de stopwords e os candidatos foram definidos depois de testes nos mesmos dados, o que pode deixar o F1 do TF-IDF um pouco otimista.
+- **Sem rótulo verdadeiro** para as 13 notícias: a leitura dos títulos não é uma métrica.
+- **Com mais tempo:** rotular mais notícias (principalmente de Atividade Econômica), testar `passage: ` nos modelos E5 e revisar as previsões de tema ambíguo antes de usá-las.
