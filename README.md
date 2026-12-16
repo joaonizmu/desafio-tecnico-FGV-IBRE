@@ -190,19 +190,15 @@ Cada vetor foi classificado com regressão logística e com SVM linear, na mesma
 
 Quanto ao tamanho, 128 e 256 dão resultados equivalentes (0,878 contra 0,873 no `mpnet`), e a diferença vem apenas de uma notícia cortada com 128 tokens. Mantive o 128, que foi o escolhido pelo critério, e registro que 256 evitaria qualquer corte, sem mudar a conclusão.
 
-**Cuidados com a interpretação.** São 12 configurações (4 modelos × 3 tamanhos) avaliadas em apenas 48 notícias rotuladas, em média cerca de 8 por categoria. Isso traz duas consequências:
+**Observações:** São 12 configurações (4 modelos × 3 tamanhos) avaliadas em apenas 48 notícias rotuladas, em média cerca de 8 por categoria. Isso traz duas consequências:
 
 - **Viés de seleção.** Escolher o melhor entre 12 resultados tende a produzir um desempenho otimista: o máximo de várias estimativas ruidosas supera a média verdadeira. O F1 reportado deve ser lido como um limite superior, não como uma previsão do desempenho em dados novos.
 - **Diferenças pequenas não são evidência.** Com amostra tão pequena, a variação entre repetições da validação cruzada é grande. Por isso reporto o desvio padrão e trato como empate as diferenças menores que ele, o que acontece entre quase todos os modelos desta tabela.
 
 ---
 
-### 3. Reprodutibilidade: roda na máquina de quem avalia
+### 3. Reprodutibilidade: 
 
-- **Sem API paga e sem chave.** Os modelos são abertos e executados localmente com `sentence-transformers`. Não há nenhuma chamada a serviços externos pagos.
-- **Download na primeira execução.** Na primeira vez, a biblioteca baixa os pesos de cada modelo do Hugging Face Hub, que é público e gratuito, e os guarda em cache. Os modelos *base* têm cerca de 1 GB e os *small* e *MiniLM*, menos. Depois do primeiro download, tudo roda **offline**.
-- **Roda em CPU.** São apenas 61 textos curtos, então GPU não é necessária.
-- **Dependências:** `sentence-transformers`, `pandas` e `numpy` (instaladas com `pip install -r requirements.txt`).
 - **Como executar**, a partir da raiz do projeto (a Etapa 1 precisa ter sido rodada antes):
 
 ```bash
