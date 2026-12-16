@@ -1,2 +1,2 @@
 modelo,max_seq_length,classificador,f1_macro,desvio
-mpnet,128,reg. logística,0.87,0.083
+mpnet,128,SVM linear,0.878,0.082

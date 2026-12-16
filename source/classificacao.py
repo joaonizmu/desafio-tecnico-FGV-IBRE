@@ -17,6 +17,10 @@ from sklearn.svm import LinearSVC
 
 SEED = 42
 
+# Pastas (funciona mesmo se o script for rodado de outro diretório)
+ROOT = Path(__file__).resolve().parent.parent
+PASTA = ROOT / "data" / "processed"
+
 
 def imprimir_tabela(tabela):
     # Tabela em markdown, pronta para colar no README
@@ -27,8 +31,8 @@ def imprimir_tabela(tabela):
 
 
 # 1. Dados (saída da engenharia de atributos)
-treino = pd.read_csv("data/processed/train_features.csv")     # 48 notícias com categoria
-novos = pd.read_csv("data/processed/unlabeled_features.csv")  # 13 notícias sem categoria
+treino = pd.read_csv(PASTA / "train_features.csv")     # 48 notícias com categoria
+novos = pd.read_csv(PASTA / "unlabeled_features.csv")  # 13 notícias sem categoria
 X, y = treino["texto_modelo"], treino["categoria"]
 
 # Validação cruzada: separa os dados em 4 partes, treina em 3 e testa na outra.
@@ -69,7 +73,10 @@ busca = GridSearchCV(
 # treino de cada parte, e a parte de teste nunca participa dessa escolha.
 f1 = cross_val_score(busca, X, y, cv=cv, scoring="f1_macro")
 # Baseline: um palpite aleatório, só para saber o que é "pior que nada"
-baseline = cross_val_score(DummyClassifier(strategy="stratified", random_state=SEED),
+# (sem random_state fixo no Dummy: com semente fixa ele repetiria o mesmo palpite em todas as
+# partes e o desvio sairia 0; a semente global deixa o resultado variar e continuar reproduzível)
+np.random.seed(SEED)
+baseline = cross_val_score(DummyClassifier(strategy="stratified"),
                            X, y, cv=cv, scoring="f1_macro")
 imprimir_tabela(pd.DataFrame({
     "modelo": ["TF-IDF (validação aninhada)", "Baseline aleatório"],
@@ -85,7 +92,7 @@ ConfusionMatrixDisplay.from_predictions(y, previsto, cmap="Blues",
                                         xticks_rotation=45, colorbar=False)
 plt.gcf().set_size_inches(8, 7)
 plt.tight_layout()
-plt.savefig("matriz_confusao.png", dpi=150)
+plt.savefig(ROOT / "matriz_confusao.png", dpi=150)
 
 erros = treino.assign(previsto=previsto)[previsto != y]
 print(erros[["id", "titulo", "categoria", "previsto"]].to_string(index=False))
@@ -95,7 +102,7 @@ busca.fit(X, y)
 print("\nModelo escolhido:", busca.best_params_)
 
 novos["categoria_prevista"] = busca.predict(novos["texto_modelo"])
-novos[["id", "categoria_prevista"]].to_csv("previsoes.csv", index=False)
+novos[["id", "categoria_prevista"]].to_csv(ROOT / "previsoes.csv", index=False)
 print(novos[["id", "categoria_prevista", "titulo"]].to_string(index=False))
 
 # Textos quase vazios não têm informação suficiente para uma previsão confiável
@@ -105,7 +112,7 @@ print("\nRevisar manualmente (texto muito curto):", curtos)
 # 6. Bônus: embeddings (Etapa 2) como outra forma de representar o texto
 # A classificação oficial continua sendo o TF-IDF acima; aqui só comparamos os embeddings.
 # O corpus.csv é o último arquivo gerado por embeddings.py: se ele existe, os vetores existem.
-if Path("data/processed/corpus.csv").exists():
+if (PASTA / "corpus.csv").exists():
     MODELOS = ["minilm", "mpnet", "e5-small", "e5-base"]  # nomes usados em embeddings.py
     TAMANHOS = [128, 256, 512]
     CLASSIFICADORES_EMB = [
@@ -114,13 +121,13 @@ if Path("data/processed/corpus.csv").exists():
     ]
 
     # Os vetores estão na ordem do corpus.csv; pegamos só as notícias com categoria
-    ids_corpus = pd.Index(pd.read_csv("data/processed/corpus.csv")["id"])
+    ids_corpus = pd.Index(pd.read_csv(PASTA / "corpus.csv")["id"])
     posicao = ids_corpus.get_indexer(treino["id"])
 
     linhas = []
     for nome in MODELOS:
         for tamanho in TAMANHOS:
-            embeddings = np.load(f"data/processed/embeddings_{nome}_{tamanho}.npy")[posicao]
+            embeddings = np.load(PASTA / f"embeddings_{nome}_{tamanho}.npy")[posicao]
             for nome_clf, clf in CLASSIFICADORES_EMB:
                 # Mesma validação cruzada do TF-IDF, para os números serem comparáveis
                 f1_emb = cross_val_score(clf, embeddings, y, cv=cv, scoring="f1_macro")
@@ -131,7 +138,7 @@ if Path("data/processed/corpus.csv").exists():
 
     # 7. Resumo dos embeddings, do melhor para o pior, em CSV e em tabela para o README
     tabela = pd.DataFrame(linhas).sort_values("f1_macro", ascending=False, kind="stable")
-    tabela.to_csv("data/processed/resultados_classificacao_embeddings.csv", index=False)
+    tabela.to_csv(PASTA / "resultados_classificacao_embeddings.csv", index=False)
     print(f"\nReferência: TF-IDF com F1 macro de {f1.mean():.3f}")
     imprimir_tabela(tabela)
 
@@ -140,7 +147,7 @@ if Path("data/processed/corpus.csv").exists():
     # Atenção: o maior entre 24 resultados tende a ser um pouco otimista, e a diferença para
     # os vizinhos costuma ser menor que o desvio; por isso o README comenta o resultado.
     escolhido = tabela.iloc[[0]]
-    escolhido.to_csv("data/processed/embedding_escolhido.csv", index=False)
+    escolhido.to_csv(PASTA / "embedding_escolhido.csv", index=False)
     print("\nEmbedding escolhido:")
     print(escolhido.to_string(index=False))
 else:
