@@ -130,19 +130,28 @@ O texto original (`texto`) é mantido nas duas tabelas para rastreabilidade.
 
 O prefixo `query: ` é a convenção dos modelos E5, treinados para receber esse marcador no início do texto. Os modelos `paraphrase-*` não usam prefixo.
 
-**Tamanho máximo de entrada (`max_seq_length`).** Cada modelo lê apenas os primeiros *N* tokens de um texto e corta o resto. Testei 128, 256 e 512 tokens. A coluna `cortadas` da tabela abaixo informa quantas notícias passam do limite, e é por ela que sei se o corte chega a perder informação. Como as notícias têm em geral algumas dezenas de palavras, espero que poucas ou nenhuma sejam cortadas; confirmo isso na tabela.
+**Tamanho máximo de entrada (`max_seq_length`).** Cada modelo lê apenas os primeiros *N* tokens de um texto e corta o resto. Testei 128, 256 e 512 tokens. A coluna `cortadas` da tabela abaixo informa quantas notícias passam do limite, e é por ela que sei se o corte chega a perder informação. O maior texto do corpus tem 137 tokens (140 nos modelos E5, que usam outro tokenizador e o prefixo `query: `). Com 128 tokens, 1 ou 2 das 61 notícias são cortadas; com 256 e 512, nenhuma. Como 256 e 512 geram exatamente os mesmos textos de entrada, os vetores e os resultados são iguais nesses dois tamanhos.
 
 **Normalização.** Os vetores são normalizados (`normalize_embeddings=True`), isto é, têm norma 1. Com isso, a similaridade de cosseno é igual ao produto escalar, o que simplifica a busca (Etapa 3) e deixa as distâncias comparáveis entre textos.
 
 **Resumo das combinações geradas.** Tabela produzida pelo `embeddings.py` (arquivo `resumo_embeddings.csv`):
 
-<!-- PREENCHER: cole aqui a tabela impressa no final da execução de embeddings.py -->
-
-| modelo | max_seq_length | dimensao | max_tokens | cortadas | tempo_s |
+| modelo | max_seq_length | dimensão | max_tokens | cortadas | tempo_s |
 |---|---|---|---|---|---|
-| … | … | … | … | … | … |
+| minilm | 128 | 384 | 137 | 1 | 5,7 |
+| minilm | 256 | 384 | 137 | 0 | 4,2 |
+| minilm | 512 | 384 | 137 | 0 | 4,3 |
+| mpnet | 128 | 768 | 137 | 1 | 15,2 |
+| mpnet | 256 | 768 | 137 | 0 | 14,7 |
+| mpnet | 512 | 768 | 137 | 0 | 14,5 |
+| e5-small | 128 | 384 | 140 | 2 | 3,8 |
+| e5-small | 256 | 384 | 140 | 0 | 4,7 |
+| e5-small | 512 | 384 | 140 | 0 | 4,4 |
+| e5-base | 128 | 768 | 140 | 2 | 12,9 |
+| e5-base | 256 | 768 | 140 | 0 | 14,9 |
+| e5-base | 512 | 768 | 140 | 0 | 14,7 |
 
-`dimensao` é o tamanho de cada vetor, `max_tokens` é o maior texto do corpus em tokens e `tempo_s` é o tempo para vetorizar as 61 notícias em CPU. O tempo varia com a máquina e a primeira execução inclui o aquecimento do modelo, então o uso dele é apenas comparar a ordem de grandeza entre modelos.
+`dimensão` é o tamanho de cada vetor, `max_tokens` é o maior texto do corpus em tokens e `tempo_s` é o tempo para vetorizar as 61 notícias em CPU. O tempo varia com a máquina e a primeira execução inclui o aquecimento do modelo, então serve apenas para comparar a ordem de grandeza: os modelos de 768 dimensões (`mpnet` e `e5-base`) levam cerca de 13 a 16 s, e os de 384 dimensões (`minilm` e `e5-small`), cerca de 4 a 5 s.
 
 ---
 
@@ -154,24 +163,37 @@ A escolha segue critérios definidos **antes** de olhar os resultados, em ordem 
 2. **Roda localmente, sem custo.** Nenhum precisa de API paga nem de chave de acesso (ver seção 3).
 3. **Qualidade para a tarefa.** O critério principal é o **F1 macro** obtido ao classificar os vetores de cada combinação (regressão logística e SVM linear), com a mesma validação cruzada estratificada e repetida da Etapa 4 (4 partes × 10 repetições). Usei F1 macro porque as seis categorias têm o mesmo peso e a amostra é pequena; a acurácia esconderia erros em classes específicas.
 4. **Custo computacional.** Dimensão do vetor e tempo de geração.
-5. **Desempate.** O script escolhe a combinação com o maior F1 macro médio. Ao comentar o resultado, verifico se a diferença para a segunda colocada é menor que o desvio padrão; nesse caso trato como empate, e o modelo menor e mais rápido seria preferível.
+5. **Desempate.** O script escolhe a combinação com o maior F1 macro médio. Ao comentar o resultado, verifico se a diferença para as demais é menor que o desvio padrão; nesse caso trato como empate, e o custo computacional (critério 4) decide se vale trocar. Neste corpus de 61 textos, a diferença de custo é de segundos e não pesa.
 
 **Resultado da comparação** (F1 macro, média ± desvio padrão entre as repetições da validação cruzada):
 
-<!-- PREENCHER: resultados da Etapa 4 por modelo e tamanho. Complete com o que a classificacao.py imprime -->
+| modelo | max_seq_length | SVM linear | Regressão logística |
+|---|---|---|---|
+| minilm | 128 | 0,851 ± 0,088 | 0,814 ± 0,092 |
+| minilm | 256 | 0,848 ± 0,086 | 0,816 ± 0,095 |
+| minilm | 512 | 0,848 ± 0,086 | 0,816 ± 0,095 |
+| mpnet | 128 | 0,878 ± 0,082 | 0,839 ± 0,111 |
+| mpnet | 256 | 0,873 ± 0,080 | 0,834 ± 0,106 |
+| mpnet | 512 | 0,873 ± 0,080 | 0,834 ± 0,106 |
+| e5-small | 128 | 0,832 ± 0,136 | 0,815 ± 0,124 |
+| e5-small | 256 | 0,831 ± 0,137 | 0,815 ± 0,126 |
+| e5-small | 512 | 0,831 ± 0,137 | 0,815 ± 0,126 |
+| e5-base | 128 | 0,844 ± 0,129 | 0,835 ± 0,139 |
+| e5-base | 256 | 0,847 ± 0,125 | 0,835 ± 0,139 |
+| e5-base | 512 | 0,847 ± 0,125 | 0,835 ± 0,139 |
 
-| modelo | max_seq_length | F1 macro (média ± dp) |
-|---|---|---|
-| … | … | … |
+Cada vetor foi classificado com regressão logística e com SVM linear, na mesma validação cruzada da Etapa 4 (4 partes × 10 repetições). A SVM linear foi melhor que a regressão logística nos quatro modelos (média de 0,850 contra 0,825).
 
-**Modelo escolhido: `<MODELO>` com `max_seq_length = <N>`.**
+**Modelo escolhido: `paraphrase-multilingual-mpnet-base-v2` (`mpnet`) com `max_seq_length = 128`, classificado com SVM linear.**
 
-<!-- PREENCHER: 2 a 4 frases. Modelo de justificativa: "Obteve o maior F1 macro médio (x ± y), com diferença de z pontos em relação ao segundo colocado, que está dentro/fora de um desvio padrão. Por ser menor/mais rápido ..., e por não ter nenhuma notícia cortada com esse tamanho, adotei-o." -->
+**Justificativa.** Essa combinação teve o maior F1 macro médio (0,878 ± 0,082), e também o menor desvio entre as melhores. Mas a vantagem é pequena: o 2º modelo (`minilm`, 0,851 ± 0,088) está 0,027 abaixo, bem menos que um desvio padrão, e os quatro modelos ficam dentro de 0,046 entre si. Em termos estatísticos, os modelos estão praticamente empatados neste corpus. Mantive o de maior F1 porque o custo extra do `mpnet` é de poucos segundos para vetorizar as 61 notícias (cerca de 15 s contra 5 s do `minilm`); num corpus bem maior, o `minilm` seria a alternativa mais econômica.
+
+Quanto ao tamanho, 128 e 256 dão resultados equivalentes (0,878 contra 0,873 no `mpnet`), e a diferença vem apenas de uma notícia cortada com 128 tokens. Mantive o 128, que foi o escolhido pelo critério, e registro que 256 evitaria qualquer corte, sem mudar a conclusão.
 
 **Cuidados com a interpretação.** São 12 configurações (4 modelos × 3 tamanhos) avaliadas em apenas 48 notícias rotuladas, em média cerca de 8 por categoria. Isso traz duas consequências:
 
 - **Viés de seleção.** Escolher o melhor entre 12 resultados tende a produzir um desempenho otimista: o máximo de várias estimativas ruidosas supera a média verdadeira. O F1 reportado deve ser lido como um limite superior, não como uma previsão do desempenho em dados novos.
-- **Diferenças pequenas não são evidência.** Com amostra tão pequena, a variação entre repetições da validação cruzada é grande. Por isso reporto o desvio padrão e trato como empate as diferenças menores que ele.
+- **Diferenças pequenas não são evidência.** Com amostra tão pequena, a variação entre repetições da validação cruzada é grande. Por isso reporto o desvio padrão e trato como empate as diferenças menores que ele, o que acontece entre quase todos os modelos desta tabela.
 
 ---
 
@@ -199,7 +221,7 @@ Para testar rápido ou gerar só o modelo final, edite a variável `APENAS` no t
 ### 4. Limitações
 
 - Os modelos são usados **como vêm** (pré-treinados), sem ajuste fino. Com 48 exemplos rotulados, o ajuste fino provavelmente causaria sobreajuste.
-- A notícia de id 47 (`Dólar.`, título "Nota curta") gera um vetor com pouca informação, então qualquer previsão ou resultado de busca para ela deve ser lido com cautela. Na busca semântica (Etapa 3) ela chegou a aparecer em 1º lugar para uma consulta que continha a palavra "dólar", apenas pela coincidência da palavra e não pelo conteúdo.
+- A notícia de id 47 (`Dólar.`, título "Nota curta") gera um vetor com pouca informação, então qualquer previsão ou resultado de busca para ela deve ser lido com cautela. Numa execução preliminar da busca semântica (Etapa 3) com outro modelo, ela chegou a aparecer em 1º lugar para uma consulta que continha a palavra "dólar", apenas pela coincidência da palavra e não pelo conteúdo; isso não ocorreu com o modelo escolhido, mas o risco existe.
 - A comparação entre modelos vale para este corpus pequeno e de notícias econômicas, e pode não se repetir em outros domínios ou em um volume maior de textos.
 
 ---
@@ -220,7 +242,7 @@ Para testar rápido ou gerar só o modelo final, edite a variável `APENAS` no t
 ### 1. Como o motor funciona
 
 1. **Corpus.** A busca percorre as **61 notícias** do `corpus.csv`, ou seja, as 48 rotuladas e as 13 sem rótulo. A busca não usa a categoria, então as notícias sem rótulo também podem aparecer.
-2. **Consulta → vetor.** A consulta é transformada em vetor pelo mesmo modelo da Etapa 2 (<!-- PREENCHER: nome do modelo e max_seq_length usados, por exemplo `e5-small` com 128 -->), com o mesmo prefixo e a mesma normalização usados no corpus. Usar o mesmo tratamento nos dois lados é o que torna a comparação válida.
+2. **Consulta → vetor.** A consulta é transformada em vetor pelo mesmo modelo da Etapa 2 (`paraphrase-multilingual-mpnet-base-v2`, ou `mpnet`, com `max_seq_length = 128` e sem prefixo), com o mesmo prefixo e a mesma normalização usados no corpus. Usar o mesmo tratamento nos dois lados é o que torna a comparação válida.
 3. **Similaridade.** Calculo a similaridade de cosseno entre o vetor da consulta e o de cada notícia. Quanto maior, mais parecidos são os significados.
 4. **Resultado.** Ordeno do maior para o menor score e retorno as 3 primeiras, com id, título e score.
 
@@ -235,63 +257,64 @@ python source/busca.py "juros altos"    # busca uma consulta digitada
 
 ### 2. Resultados e comentários
 
-Validei o motor com as 3 consultas do desafio e uma de minha escolha ("custo de vida das famílias"). A coluna **Avaliação** é uma leitura minha: ✅ relevante, ⚠️ parcialmente relevante, ❌ não relevante. Julguei pelo título e pela categoria (quando existe), então é uma avaliação subjetiva.
+Validei o motor com as 3 consultas do desafio e uma de minha escolha ("custo de vida das famílias"), usando o modelo escolhido na Etapa 2. A coluna **Avaliação** é uma leitura minha: ✅ relevante, ⚠️ parcialmente relevante, ❌ não relevante. Julguei pelo título e pela categoria (quando existe), então é uma avaliação subjetiva.
 
 #### Consulta 1: "déficit fiscal e endividamento do governo"
 
 | Pos. | id | Título | Categoria | Score | Avaliação |
 |---|---|---|---|---|---|
-| 1 | 60 | Dívida bruta do governo geral sobe para 78,1% do PIB | sem rótulo | 0,869 | ✅ |
-| 2 | 40 | Governo central tem déficit primário de R$ 18,4 bilhões em maio | Contas Públicas | 0,868 | ✅ |
-| 3 | 1 | Despesa com juros da dívida pública chega a 6,2% do PIB em doze meses | Contas Públicas | 0,868 | ✅ |
+| 1 | 40 | Governo central tem déficit primário de R$ 18,4 bilhões em maio | Contas Públicas | 0,830 | ✅ |
+| 2 | 1 | Despesa com juros da dívida pública chega a 6,2% do PIB em doze meses | Contas Públicas | 0,818 | ✅ |
+| 3 | 39 | Projeção de déficit primário para 2025 sobe para 0,7% do PIB, mostra consenso de mercado | Contas Públicas | 0,759 | ✅ |
 
-**Comentário:** os três resultados são sobre contas públicas e os dois rotulados confirmam isso. Os scores são praticamente iguais (diferença de 0,001), então a ordem entre eles não é informativa. O id 60 não tem rótulo, e o fato de aparecer aqui sugere que ele pertence a Contas Públicas, o que a Etapa 4 deve confirmar.
+**Comentário:** os três resultados são de Contas Públicas e tratam de déficit e de dívida, as duas ideias da consulta. Ficou de fora a notícia de id 60, "Dívida bruta do governo geral sobe para 78,1% do PIB" (sem rótulo), que fala diretamente de endividamento; a Etapa 4 a classificou como Contas Públicas, o que confirma que ela era um bom candidato.
 
 #### Consulta 2: "queda da atividade industrial"
 
 | Pos. | id | Título | Categoria | Score | Avaliação |
 |---|---|---|---|---|---|
-| 1 | 48 | Produção industrial recua 0,9% em abril e interrompe sequência de altas | Atividade Econômica | 0,887 | ✅ |
-| 2 | 63 | Indústria fecha vagas em dois meses seguidos, mostram dados do Caged | Mercado de Trabalho | 0,882 | ⚠️ |
-| 3 | 33 | Taxa de desocupação cai para 6,6% no trimestre encerrado em abril | sem rótulo | 0,866 | ❌ |
+| 1 | 48 | Produção industrial recua 0,9% em abril e interrompe sequência de altas | Atividade Econômica | 0,733 | ✅ |
+| 2 | 63 | Indústria fecha vagas em dois meses seguidos, mostram dados do Caged | Mercado de Trabalho | 0,719 | ⚠️ |
+| 3 | 28 | Subutilização da força de trabalho cai para 15,7% e é a menor desde 2015 | Mercado de Trabalho | 0,567 | ❌ |
 
-**Comentário:** o 1º resultado é exatamente o esperado. O 2º fala de indústria, mas o assunto é emprego, não produção. O 3º não tem relação com a consulta. Ao verificar o corpus, há uma notícia mais adequada que ficou de fora do top 3: o id 59, "Uso da capacidade instalada da indústria sobe para 81,6% em junho" (Atividade Econômica). Ela trata de atividade industrial (embora com alta, e não queda) e ficou fora do top 3, atrás de uma notícia sobre desocupação, o que mostra que o ranking nem sempre prioriza o assunto mais próximo.
+**Comentário:** o 1º resultado é exatamente o esperado. O 2º fala de indústria, mas o assunto é emprego, não produção. O 3º é de mercado de trabalho e não tem relação com a consulta; o score dele cai bastante em relação ao anterior (de 0,719 para 0,567), o que sinaliza um resultado fraco. Ao verificar o corpus, há uma notícia mais adequada que ficou de fora: o id 59, "Uso da capacidade instalada da indústria sobe para 81,6% em junho" (Atividade Econômica), que trata de atividade industrial, embora com alta e não com queda.
 
 #### Consulta 3: "valorização do dólar e impacto nas exportações"
 
 | Pos. | id | Título | Categoria | Score | Avaliação |
 |---|---|---|---|---|---|
-| 1 | 47 | Nota curta | sem rótulo | 0,875 | ❌ |
-| 2 | 22 | Dólar fecha acima de R$ 5,50 com aversão a risco no exterior | sem rótulo | 0,865 | ✅ |
-| 3 | 7 | Reservas internacionais sobem para US$ 361 bilhões após leilões do Banco Central | Setor Externo e Câmbio | 0,863 | ⚠️ |
+| 1 | 38 | Importações de bens de capital caem 5% e refletem juros elevados | Setor Externo e Câmbio | 0,630 | ⚠️ |
+| 2 | 22 | Dólar fecha acima de R$ 5,50 com aversão a risco no exterior | sem rótulo | 0,597 | ✅ |
+| 3 | 24 | Balança comercial tem superávit de US$ 8,3 bilhões em agosto | Setor Externo e Câmbio | 0,588 | ✅ |
 
-**Comentário:** este foi o pior resultado. O 1º lugar é a notícia de id 47, cujo texto é só a palavra "Dólar." (o outlier da Etapa 1). Ela ficou no topo porque o texto dela coincide com uma palavra da consulta, não porque tenha informação sobre o assunto. Além disso, a consulta tem duas partes ("dólar" e "exportações") e o resultado só capturou a primeira: o corpus tem três notícias claramente sobre exportações e comércio exterior (ids 18, 24 e 45, todas de Setor Externo e Câmbio) e nenhuma entrou no top 3. Consultas com dois conceitos parecem ser dominadas por um deles.
+**Comentário:** os três resultados são de comércio exterior e câmbio, e a consulta tem duas ideias que foram cobertas: o id 22 trata do dólar e o id 24 do saldo comercial, que depende das exportações. O 1º lugar é parcial, porque fala de importações e de juros, não de dólar nem de exportações. As notícias que falam explicitamente de exportações (ids 18, "Exportações de petróleo batem recorde…", e 45, "Exportações de carne bovina para a China crescem 18%…") ficaram fora do top 3. A notícia de id 47 (texto só "Dólar.") não apareceu com este modelo.
 
 #### Consulta 4 (minha escolha): "custo de vida das famílias"
 
 | Pos. | id | Título | Categoria | Score | Avaliação |
 |---|---|---|---|---|---|
-| 1 | 8 | Expectativa de inflação dos consumidores recua em setembro, aponta sondagem | Inflação | 0,862 | ✅ |
-| 2 | 17 | Gastos com benefícios previdenciários crescem 8,1% e pressionam o teto de gastos | Contas Públicas | 0,856 | ❌ |
-| 3 | 51 | IPC-S acelera na segunda quadrissemana de julho com alta dos alimentos in natura | Inflação | 0,852 | ✅ |
+| 1 | 49 | Rendimento médio real dos trabalhadores atinge o maior valor da série | Mercado de Trabalho | 0,586 | ⚠️ |
+| 2 | 8 | Expectativa de inflação dos consumidores recua em setembro, aponta sondagem | Inflação | 0,566 | ✅ |
+| 3 | 20 | Inflação de serviços segue resistente e preocupa analistas | Inflação | 0,535 | ✅ |
 
-**Comentário:** escolhi essa consulta porque ela não usa a palavra "inflação", e o modelo ainda assim encontrou notícias de Inflação (ids 8 e 51), o que mostra que ele captura significado e não apenas palavras. O erro é o 2º resultado: uma notícia de gastos públicos, provavelmente atraída pela palavra "gastos". O id 51 (IPC-S com alta de alimentos) é, a meu ver, mais próximo do "custo de vida" do que o id 8, mas ficou em 3º lugar.
+**Comentário:** escolhi essa consulta porque ela não usa a palavra "inflação", e o modelo ainda assim encontrou duas notícias de Inflação (ids 8 e 20), o que mostra que ele captura significado e não apenas palavras. O 1º resultado é de renda do trabalhador: tem relação com o orçamento das famílias, mas não com o custo de vida, e provavelmente foi atraído pela palavra "famílias". Os scores dessa consulta são os mais baixos (0,535 a 0,586), o que combina com uma consulta mais vaga.
 
 ---
 
 ### 3. Observações gerais
 
-- **Resumo da avaliação (12 resultados):** 7 relevantes, 2 parcialmente relevantes e 3 não relevantes. Como são só 4 consultas e 12 resultados, e a avaliação é minha, esse número é uma ilustração e não uma medida de desempenho.
-- **Os scores são muito próximos.** Os 12 scores ficam entre 0,85 e 0,89, e a diferença entre posições vizinhas costuma ser de 0,001 a 0,01. Pior: o score não separa o relevante do irrelevante. Na consulta 4, o resultado irrelevante (0,856) tem score maior do que o relevante em 3º lugar (0,852). Por isso interpreto o **ranking** e não o valor absoluto do score, e não defini um limiar mínimo de relevância.
-- **Acerta o assunto geral, erra nos detalhes.** O motor acerta bem o assunto geral (contas públicas, inflação), mas tem dificuldade com consultas de mais de um conceito e coloca notícias de temas vizinhos (como emprego) acima de notícias mais próximas da consulta.
+- **Resumo da avaliação (12 resultados):** 8 relevantes, 3 parcialmente relevantes e 1 não relevante. Como são só 4 consultas e 12 resultados, e a avaliação é minha, esse número é uma ilustração e não uma medida de desempenho.
+- **Os scores não são comparáveis entre consultas.** O score do 1º resultado varia de 0,83 (consulta 1) a 0,59 (consulta 4), conforme o quanto a consulta se parece com algum texto específico. Por isso não existe um limiar de corte único: o resultado irrelevante da consulta 2 (0,567) tem score maior que dois resultados relevantes da consulta 4 (0,566 e 0,535). Dentro de uma mesma consulta, uma queda grande de score ajuda a identificar um resultado fraco (consulta 2: de 0,719 para 0,567), mas isso não vale sempre: nas consultas 3 e 4, os resultados parciais têm scores quase iguais aos dos relevantes.
+- **Acerta o assunto geral, mas deixa de fora notícias muito específicas.** Em três consultas, uma notícia diretamente relacionada ficou de fora do top 3 (ids 60, 59 e 18/45), enquanto notícias de temas vizinhos, como emprego, ocuparam posições do ranking.
+- **Efeito do modelo.** Numa execução preliminar com outro modelo, a notícia de id 47 (texto só "Dólar.") chegou ao 1º lugar na consulta 3 por coincidência de palavra. Com o `mpnet` isso não aconteceu, mas mostra que a busca pode ser sensível a textos muito curtos, dependendo do modelo.
 
 ---
 
 ### 4. Limitações e possíveis melhorias
 
 - **O corpus é pequeno (61 notícias).** Para alguns temas há poucas notícias, então um erro de ranking pode refletir a falta de candidatos e não só o modelo.
-- **Notícias muito curtas distorcem o ranking.** O id 47 é o exemplo: um texto de uma palavra pode aparecer no topo por coincidência. Uma melhoria simples é ignorar na busca as notícias com poucas palavras, ou sinalizá-las no resultado.
-- **A busca só olha o significado geral.** Uma busca híbrida, combinando embeddings com busca por palavras (como BM25), ajudaria em consultas como a 3, em que duas ideias precisam aparecer juntas.
+- **Notícias muito curtas podem distorcer o ranking.** O id 47 é o exemplo: um texto de uma palavra pode aparecer no topo por coincidência. Uma precaução simples é ignorar na busca as notícias com poucas palavras, ou sinalizá-las no resultado.
+- **A busca só olha o significado geral.** Uma busca híbrida, combinando embeddings com busca por palavras (como BM25), ajudaria a trazer notícias que citam explicitamente os termos da consulta, como as de exportações (ids 18 e 45) na consulta 3.
 - **Validação feita à mão.** Para avaliar com mais rigor seria preciso definir antes, para cada consulta, quais notícias são relevantes, e então calcular métricas como precisão@3. Isso exigiria mais consultas do que as 4 usadas aqui.
 
 ---
@@ -346,42 +369,84 @@ Escolhi modelos lineares e simples porque, com 48 exemplos e milhares de atribut
 
 ### 4. Resultados
 
-<!-- PREENCHER: cole a tabela impressa pelo classificacao.py (TF-IDF com validação aninhada x baseline) -->
-
 | modelo | f1_macro (média ± dp) |
 |---|---|
-| TF-IDF (validação aninhada) | … |
-| Baseline aleatório | … |
+| TF-IDF (validação aninhada) | 0,78 ± 0,12 |
+| Baseline aleatório | 0,14 ± 0,11 |
+
+O TF-IDF obtém um F1 macro mais de cinco vezes maior que o do acaso, então o classificador aprende o tema a partir do texto. O desvio de 0,12 é grande: com apenas 12 notícias em cada parte de teste, um único erro muda bastante o F1 da parte.
 
 O desvio padrão é a variação do F1 entre as 40 partes de teste, **não** um intervalo de confiança: como as repetições reaproveitam as mesmas 48 notícias, as partes não são independentes e o desvio é apenas uma medida de instabilidade.
 
 **Combinação escolhida pelo modelo final** (treinado com as 48 notícias rotuladas):
 
-<!-- PREENCHER: cole a linha "Modelo escolhido: {...}" impressa pelo script e diga qual representação e qual classificador venceram -->
+**`ComplementNB` com TF-IDF de caracteres** (`char_wb`, n-gramas de 3 a 5 caracteres).
+
+Esse resultado vem do ajuste final feito com as 48 notícias. Na validação aninhada, a combinação vencedora pode mudar de uma parte para outra, então o F1 de 0,78 mede o **procedimento completo** (escolher entre as 8 combinações e treinar), e não esta combinação isolada.
 
 ### 5. Onde o modelo erra
 
 O relatório por categoria e a matriz de confusão (`matriz_confusao.png`) vêm de uma única partição em 4 partes, em que cada notícia é prevista por um modelo que não a viu. Como é uma só partição, esses números são mais ruidosos que o F1 médio acima e servem para entender o tipo de erro, não para medir o desempenho.
 
-<!-- PREENCHER: cole o classification_report e a tabela de erros (id, título, categoria, previsto) impressos pelo script -->
+Nessa partição o modelo acertou 39 das 48 notícias (acurácia de 0,81). Resultado por categoria:
+
+| categoria | precisão | recall | F1 |
+|---|---|---|---|
+| Atividade Econômica | 0,71 | 0,62 | 0,67 |
+| Contas Públicas | 0,70 | 0,88 | 0,78 |
+| Inflação | 0,80 | 1,00 | 0,89 |
+| Mercado de Trabalho | 1,00 | 0,88 | 0,93 |
+| Política Monetária | 0,78 | 0,88 | 0,82 |
+| Setor Externo e Câmbio | 1,00 | 0,62 | 0,77 |
+
+As 9 notícias classificadas errado:
+
+| id | título | categoria real | previsto |
+|---|---|---|---|
+| 6 | Real tem a maior desvalorização entre moedas emergentes em 2024 | Setor Externo e Câmbio | Política Monetária |
+| 11 | Banco Central ajusta regras de depósito compulsório sobre depósitos à vista | Política Monetária | Contas Públicas |
+| 23 | Reajustes salariais em negociações coletivas superam a inflação pelo décimo mês seguido | Mercado de Trabalho | Inflação |
+| 34 | Safra recorde de soja eleva a projeção de crescimento do PIB agropecuário | Atividade Econômica | Contas Públicas |
+| 35 | Câmara aprova regulamentação da reforma tributária e define alíquota de referência | Contas Públicas | Atividade Econômica |
+| 38 | Importações de bens de capital caem 5% e refletem juros elevados | Setor Externo e Câmbio | Atividade Econômica |
+| 43 | IBC-Br indica expansão de 0,3% da atividade econômica em setembro | Atividade Econômica | Política Monetária |
+| 48 | Produção industrial recua 0,9% em abril e interrompe sequência de altas | Atividade Econômica | Inflação |
+| 50 | Déficit em transações correntes soma US$ 3,9 bilhões em setembro | Setor Externo e Câmbio | Contas Públicas |
 
 ![Matriz de confusão](matriz_confusao.png)
 
-<!-- PREENCHER: comente em 3 a 5 frases (a) quais categorias o modelo confunde e por quê (ex.: Inflação x Política Monetária, ambas falam de juros e preços; Atividade Econômica x Mercado de Trabalho), (b) se os erros são plausíveis para um leitor humano ou são falhas do modelo, (c) se os títulos dos erros contêm termos que pertencem a duas categorias -->
+**Comentário.**
+
+- **Categorias mais difíceis:** Atividade Econômica (F1 0,67) e Setor Externo e Câmbio (recall 0,62, com 3 de 8 notícias perdidas). Inflação tem recall 1,00 mas precisão 0,80, porque recebe notícias de outras categorias (ids 23 e 48).
+- **Sem confusão dominante.** Os 9 erros se espalham por pares de categorias diferentes, e nenhum par concentra os erros. Isso é coerente com categorias que se sobrepõem em vez de uma falha sistemática.
+- **Erros plausíveis, mesmo para um leitor humano.** Os ids 23, 38 e 50 têm no título um termo típico de outra categoria ("inflação", "juros elevados", "déficit"), e é natural que o modelo siga essa pista. O id 38, por exemplo, é de comércio exterior mas fala de juros e de investimento.
+- **Erros que parecem falha do modelo.** Os ids 48 ("Produção industrial recua…", previsto como Inflação) e 43 ("IBC-Br indica expansão da atividade econômica", previsto como Política Monetária) são claramente de Atividade Econômica e não trazem termos de outra categoria.
 
 ### 6. Previsões para as 13 notícias sem categoria
 
 As previsões estão em `previsoes.csv`, com as colunas `id` e `categoria_prevista`.
 
-<!-- PREENCHER: tabela com id, título, categoria prevista (use a saída do script). Marque o id 47 -->
-
 | id | título | categoria prevista |
 |---|---|---|
-| … | … | … |
+| 4 | Vendas no varejo avançam 0,7% em julho com impulso do comércio de supermercados | Atividade Econômica |
+| 16 | Juros futuros sobem após fala de dirigente do Banco Central | Política Monetária |
+| 22 | Dólar fecha acima de R$ 5,50 com aversão a risco no exterior | Setor Externo e Câmbio |
+| 27 | Tesouro capta R$ 31 bilhões em leilão de títulos públicos com alta nas taxas | Contas Públicas |
+| 29 | Número de trabalhadores por aplicativo passa de 1,7 milhão, aponta IBGE | Mercado de Trabalho |
+| 31 | Confiança do comércio cai pelo segundo mês seguido, aponta sondagem | Inflação |
+| 33 | Taxa de desocupação cai para 6,6% no trimestre encerrado em abril | Mercado de Trabalho |
+| 37 | Fed mantém juros nos EUA e Copom avalia impacto sobre a política monetária brasileira | Política Monetária |
+| 41 | INCC-M sobe 0,62% e custo da construção reflete reajuste da mão de obra | Inflação |
+| 42 | IPA agropecuário recua e reduz pressão sobre os preços ao consumidor | Inflação |
+| 47 | Nota curta | Setor Externo e Câmbio ⚠️ não confiável |
+| 60 | Dívida bruta do governo geral sobe para 78,1% do PIB | Contas Públicas |
+| 61 | Banco Central faz leilão de linha de US$ 2 bilhões para conter volatilidade do câmbio | Setor Externo e Câmbio |
 
 **O que achei e o quanto confio.**
 
-<!-- PREENCHER: 4 a 6 frases. Pontos a cobrir: (a) as previsões fazem sentido pelo título? (b) o F1 médio da seção 4 é o melhor guia de confiança: espere acertar cerca de x% das categorias em notícias novas, com a incerteza do desvio; (c) coerência com a busca da Etapa 3 (ex.: id 60 e id 22 apareceram nas buscas de "déficit fiscal" e "dólar"; as categorias previstas batem?); (d) o id 47 não é confiável -->
+Pelo título, 11 das 13 previsões parecem coerentes. A dúvida é o **id 31** ("Confiança do comércio cai…"), previsto como Inflação, quando eu esperaria Atividade Econômica; e o **id 47**, que não é confiável (ver abaixo). As previsões também são coerentes com a busca da Etapa 3: o id 22 (dólar) aparece no top 3 da consulta sobre dólar e exportações e foi previsto como Setor Externo e Câmbio, e o id 60 (dívida bruta), que trata de endividamento, foi previsto como Contas Públicas.
+
+Quanto à confiança, o melhor guia é o F1 macro da validação aninhada (0,78 ± 0,12): espero acertar o tema de cerca de três em cada quatro notícias novas, com uma incerteza grande por causa da amostra pequena. Como os erros do conjunto rotulado se concentram em Atividade Econômica e Setor Externo e Câmbio, as previsões nessas categorias (ids 4, 22 e 61) merecem um segundo olhar, mesmo parecendo coerentes pelo título.
 
 Pontos de cautela, independentes do resultado:
 
@@ -393,13 +458,28 @@ Pontos de cautela, independentes do resultado:
 
 Como a Etapa 2 já gera vetores para as 61 notícias, testei esses vetores como entrada de dois classificadores (regressão logística e SVM linear), com a **mesma validação cruzada** do TF-IDF (4 partes × 10 repetições), para os números serem comparáveis. São 4 modelos × 3 tamanhos × 2 classificadores = 24 combinações. A classificação oficial continua sendo o TF-IDF.
 
-<!-- PREENCHER: cole as 5 a 8 primeiras linhas da tabela dos embeddings (do melhor para o pior) e a linha "Referência: TF-IDF com F1 macro de ..." -->
+Referência: TF-IDF com F1 macro de 0,783 (validação aninhada).
+
+As 8 melhores das 24 combinações (a tabela completa está em `data/processed/resultados_classificacao_embeddings.csv`):
 
 | modelo | max_seq_length | classificador | f1_macro | desvio |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| mpnet | 128 | SVM linear | 0,878 | 0,082 |
+| mpnet | 256 | SVM linear | 0,873 | 0,08 |
+| mpnet | 512 | SVM linear | 0,873 | 0,08 |
+| minilm | 128 | SVM linear | 0,851 | 0,088 |
+| minilm | 256 | SVM linear | 0,848 | 0,086 |
+| minilm | 512 | SVM linear | 0,848 | 0,086 |
+| e5-base | 256 | SVM linear | 0,847 | 0,125 |
+| e5-base | 512 | SVM linear | 0,847 | 0,125 |
 
-<!-- PREENCHER: 2 a 4 frases comparando embeddings x TF-IDF: qual foi melhor, a diferença é maior que o desvio?, e a combinação "Embedding escolhido" impressa no final do script -->
+**Comparação com o TF-IDF.** Todas as 24 combinações com embeddings (F1 macro de 0,814 a 0,878) ficaram acima do TF-IDF (0,783). A melhor, `mpnet` com 128 tokens e SVM linear (**0,878 ± 0,082**), foi a combinação escolhida pelo script (`embedding_escolhido.csv`) e fica 0,095 acima do TF-IDF.
+
+Esse resultado indica que os embeddings tendem a representar melhor o tema das notícias, mas a comparação precisa de cautela:
+
+- **A comparação não é justa.** O 0,783 do TF-IDF vem de uma validação aninhada, em que a escolha do modelo é feita dentro de cada parte. Já o 0,878 é o máximo de 24 resultados avaliados nas mesmas 48 notícias, então tende a ser otimista. Mesmo assim, o pior dos 24 (0,814) está acima do TF-IDF, o que sugere uma vantagem real, mas pequena (cerca de 0,03 a 0,09).
+- **Os 24 resultados não são 24 confirmações independentes.** Eles usam os mesmos textos e as mesmas partições, e os tamanhos 256 e 512 são idênticos entre si.
+- **A diferença é comparável ao desvio** (0,08 a 0,14), então com 48 notícias não dá para afirmar que um método seja superior.
 
 **Cuidados com a leitura.** A combinação com maior F1 é escolhida entre 24 resultados avaliados nas mesmas 48 notícias, então ela é um pouco otimista. Quando a diferença para as vizinhas é menor que o desvio padrão, trato os resultados como empate: a ordem da tabela não é evidência de que um modelo seja de fato melhor.
 
@@ -460,17 +540,17 @@ python source/classificacao.py    # Etapa 4: avalia, gera previsoes.csv e a matr
 ### O que funcionou
 
 - **Limpeza verificável.** A função de limpeza resolveu todos os formatos de cabeçalho, rodapé e entidades HTML presentes nas 63 notícias, e a conferência automática (`assert`) garante que nada ficou para trás.
-- **Busca por significado.** A busca recuperou notícias do tema certo mesmo sem coincidência de palavras (por exemplo, "custo de vida" encontrou notícias de inflação), e nas consultas sobre contas públicas os três resultados foram relevantes.
+- **Busca por significado.** A busca recuperou notícias do tema certo mesmo sem coincidência de palavras (por exemplo, "custo de vida" encontrou duas notícias de inflação), e na consulta sobre déficit e endividamento os três resultados foram relevantes.
 - **Avaliação sem autoengano.** A validação cruzada aninhada, estratificada e repetida, o baseline e o TF-IDF dentro do `Pipeline` evitam que a escolha do modelo infle o resultado.
 
-<!-- PREENCHER: 1 frase com o principal resultado da classificação (F1 macro vs baseline) -->
+- **Classificação acima do acaso.** O TF-IDF atingiu F1 macro de 0,78 ± 0,12, contra 0,14 ± 0,11 do baseline.
 
 ### O que não funcionou bem
 
-- **Consultas com dois conceitos.** Em "valorização do dólar e impacto nas exportações", o resultado foi dominado por "dólar" e nenhuma das três notícias sobre exportações entrou no top 3.
-- **Temas vizinhos.** Em "queda da atividade industrial", uma notícia sobre desocupação entrou no top 3, enquanto uma sobre a capacidade instalada da indústria (id 59) ficou de fora.
-- **Texto curto (id 47).** Um texto de uma palavra distorce a busca (chegou ao 1º lugar por coincidência de palavra) e não permite uma previsão confiável.
-- **Scores pouco informativos.** Os scores da busca ficam numa faixa estreita (cerca de 0,85 a 0,89) e não separam o relevante do irrelevante, então não é possível definir um limiar de corte.
+- **Notícias diretamente relacionadas ficam de fora.** Na consulta sobre dólar e exportações, as notícias que falam explicitamente de exportações (ids 18 e 45) não entraram no top 3; o mesmo ocorreu com a de capacidade instalada da indústria (id 59) e com a de dívida bruta (id 60) nas consultas correspondentes.
+- **Temas vizinhos.** Em "queda da atividade industrial", uma notícia sobre subutilização da força de trabalho (id 28) entrou no top 3, ocupando o lugar de notícias mais próximas da consulta.
+- **Texto curto (id 47).** Um texto de uma palavra não permite uma previsão confiável de categoria e, numa execução preliminar da busca com outro modelo, chegou ao 1º lugar por coincidência de palavra. Com o modelo escolhido isso não ocorreu, mas o risco permanece.
+- **Scores sem limiar de corte.** Os scores da busca variam de 0,53 a 0,83 conforme a consulta, e um resultado irrelevante de uma consulta (0,567) pode ter score maior que resultados relevantes de outra (0,535 e 0,566), então não é possível definir um limiar único de relevância.
 - **Escolha do modelo com pouca evidência.** São muitas configurações avaliadas em poucas notícias, de modo que a configuração vencedora é otimista e as diferenças pequenas entre modelos não são conclusivas.
 
 ### O que eu melhoraria com mais tempo

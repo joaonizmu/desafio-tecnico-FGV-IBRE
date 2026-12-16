@@ -1,13 +1,13 @@
 id,titulo,categoria,score,consulta
-60,"Dívida bruta do governo geral sobe para 78,1% do PIB",,0.8689523,déficit fiscal e endividamento do governo
-40,"Governo central tem déficit primário de R$ 18,4 bilhões em maio",Contas Públicas,0.867878,déficit fiscal e endividamento do governo
-1,"Despesa com juros da dívida pública chega a 6,2% do PIB em doze meses",Contas Públicas,0.8677976,déficit fiscal e endividamento do governo
-48,"Produção industrial recua 0,9% em abril e interrompe sequência de altas",Atividade Econômica,0.88707864,queda da atividade industrial
-63,"Indústria fecha vagas em dois meses seguidos, mostram dados do Caged",Mercado de Trabalho,0.8823024,queda da atividade industrial
-33,"Taxa de desocupação cai para 6,6% no trimestre encerrado em abril",,0.8664459,queda da atividade industrial
-47,Nota curta,,0.87457347,valorização do dólar e impacto nas exportações
-22,"Dólar fecha acima de R$ 5,50 com aversão a risco no exterior",,0.86460155,valorização do dólar e impacto nas exportações
-7,Reservas internacionais sobem para US$ 361 bilhões após leilões do Banco Central,Setor Externo e Câmbio,0.8634286,valorização do dólar e impacto nas exportações
-8,"Expectativa de inflação dos consumidores recua em setembro, aponta sondagem",Inflação,0.8615478,custo de vida das famílias
-17,"Gastos com benefícios previdenciários crescem 8,1% e pressionam o teto de gastos",Contas Públicas,0.8562206,custo de vida das famílias
-51,IPC-S acelera na segunda quadrissemana de julho com alta dos alimentos in natura,Inflação,0.8520894,custo de vida das famílias
+40,"Governo central tem déficit primário de R$ 18,4 bilhões em maio",Contas Públicas,0.8295574,déficit fiscal e endividamento do governo
+1,"Despesa com juros da dívida pública chega a 6,2% do PIB em doze meses",Contas Públicas,0.8176056,déficit fiscal e endividamento do governo
+39,"Projeção de déficit primário para 2025 sobe para 0,7% do PIB, mostra consenso de mercado",Contas Públicas,0.75893295,déficit fiscal e endividamento do governo
+48,"Produção industrial recua 0,9% em abril e interrompe sequência de altas",Atividade Econômica,0.7330597,queda da atividade industrial
+63,"Indústria fecha vagas em dois meses seguidos, mostram dados do Caged",Mercado de Trabalho,0.71873814,queda da atividade industrial
+28,"Subutilização da força de trabalho cai para 15,7% e é a menor desde 2015",Mercado de Trabalho,0.5665369,queda da atividade industrial
+38,Importações de bens de capital caem 5% e refletem juros elevados,Setor Externo e Câmbio,0.6301459,valorização do dólar e impacto nas exportações
+22,"Dólar fecha acima de R$ 5,50 com aversão a risco no exterior",,0.5973802,valorização do dólar e impacto nas exportações
+24,"Balança comercial tem superávit de US$ 8,3 bilhões em agosto",Setor Externo e Câmbio,0.5875613,valorização do dólar e impacto nas exportações
+49,Rendimento médio real dos trabalhadores atinge o maior valor da série,Mercado de Trabalho,0.5862754,custo de vida das famílias
+8,"Expectativa de inflação dos consumidores recua em setembro, aponta sondagem",Inflação,0.566463,custo de vida das famílias
+20,Inflação de serviços segue resistente e preocupa analistas,Inflação,0.5351788,custo de vida das famílias

@@ -9,9 +9,9 @@ from sklearn.metrics.pairwise import cosine_similarity
 PASTA = Path(__file__).resolve().parent.parent / "data" / "processed"
 
 # Modelo escolhido na Etapa 2 (mude aqui se escolher outro)
-NOME = "e5-small"
-MODELO_ID = "intfloat/multilingual-e5-small"
-PREFIXO = "query: "      # os modelos E5 usam "query: "; os outros não usam prefixo
+NOME = "mpnet"
+MODELO_ID = "paraphrase-multilingual-mpnet-base-v2"
+PREFIXO = ""            # os modelos E5 usam "query: "; os outros não usam prefixo
 TAMANHO = 128
 
 # Consultas: as 3 do desafio e uma de minha escolha
